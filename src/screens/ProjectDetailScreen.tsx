@@ -54,10 +54,6 @@ export default function ProjectDetailScreen() {
   const [usernameError, setUsernameError] = useState("");
   const [isTipModalVisible, setIsTipModalVisible] = useState(false);
   const [newTipText, setNewTipText] = useState("");
-
-  React.useEffect(() => {
-    initializeProgress(project.id);
-  }, [project.id]);
   const [expandedSteps, setExpandedSteps] = useState<Set<string>>(new Set([project.steps[0]?.id]));
   const [nestedRecipe, setNestedRecipe] = useState<CraftingRecipe | null>(null);
   const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
@@ -67,6 +63,10 @@ export default function ProjectDetailScreen() {
   const [calculatorQuantity, setCalculatorQuantity] = useState(1);
   const [calculatedMaterials, setCalculatedMaterials] = useState<Array<{ name: string; quantity: number }>>([]);
   const [isCalculating, setIsCalculating] = useState(false);
+
+  React.useEffect(() => {
+    initializeProgress(project.id);
+  }, [project.id, initializeProgress]);
 
   const toggleSave = () => {
     if (isSaved) {
