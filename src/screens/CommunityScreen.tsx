@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView, RefreshControl } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { View, Text, Pressable, ScrollView, RefreshControl, Animated } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -20,12 +20,67 @@ export default function CommunityScreen() {
   const userId = useUserStore((s) => s.userId);
   const getPostsByType = useCommunityStore((s) => s.getPostsByType);
   const toggleLike = useCommunityStore((s) => s.toggleLike);
+  const getUserNotifications = useCommunityStore((s) => s.getUserNotifications);
+  const markNotificationAsRead = useCommunityStore((s) => s.markNotificationAsRead);
+  const getUnreadCount = useCommunityStore((s) => s.getUnreadCount);
 
   const [activeTab, setActiveTab] = useState<PostType>("plan");
   const [refreshing, setRefreshing] = useState(false);
+  const [showNotificationBanner, setShowNotificationBanner] = useState(false);
+  const [latestNotification, setLatestNotification] = useState<string>("");
+  const notificationAnim = useRef(new Animated.Value(-100)).current;
 
   const theme = getThemeColors(isDarkMode);
   const posts = getPostsByType(activeTab);
+  const unreadCount = userId ? getUnreadCount(userId) : 0;
+
+  // Poll for new notifications
+  useEffect(() => {
+    if (!userId) return;
+
+    const checkForNewNotifications = () => {
+      const notifications = getUserNotifications(userId);
+      const unreadNotifications = notifications.filter(n => !n.read);
+
+      if (unreadNotifications.length > 0) {
+        const latest = unreadNotifications[0];
+        setLatestNotification(latest.message);
+        setShowNotificationBanner(true);
+
+        // Animate in
+        Animated.spring(notificationAnim, {
+          toValue: 0,
+          useNativeDriver: true,
+          tension: 50,
+          friction: 7,
+        }).start();
+
+        // Mark as read after showing
+        markNotificationAsRead(latest.id);
+
+        // Auto-hide after 5 seconds
+        setTimeout(() => {
+          hideNotificationBanner();
+        }, 5000);
+      }
+    };
+
+    // Check immediately and then every 3 seconds
+    checkForNewNotifications();
+    const interval = setInterval(checkForNewNotifications, 3000);
+
+    return () => clearInterval(interval);
+  }, [userId, posts]); // Re-check when posts change (indicating new activity)
+
+  const hideNotificationBanner = () => {
+    Animated.timing(notificationAnim, {
+      toValue: -100,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowNotificationBanner(false);
+    });
+  };
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -33,8 +88,8 @@ export default function CommunityScreen() {
   };
 
   const handleLike = (postId: string) => {
-    if (userId) {
-      toggleLike(postId, userId);
+    if (userId && username) {
+      toggleLike(postId, userId, username);
     }
   };
 
@@ -208,6 +263,43 @@ export default function CommunityScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+
+      {/* In-App Notification Banner */}
+      {showNotificationBanner && (
+        <Animated.View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            transform: [{ translateY: notificationAnim }],
+            zIndex: 9999,
+          }}
+        >
+          <SafeAreaView edges={["top"]}>
+            <Pressable onPress={hideNotificationBanner}>
+              <View className="mx-4 mt-2 rounded-xl p-4 border-2 border-blue-400" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
+                <View className="flex-row items-center">
+                  <View className="w-10 h-10 bg-blue-500 rounded-full items-center justify-center mr-3">
+                    <Ionicons name="notifications" size={24} color="white" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-bold mb-1" style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}>
+                      New Activity
+                    </Text>
+                    <Text className="text-sm" style={{ color: isDarkMode ? "#93C5FD" : "#1E40AF" }}>
+                      {latestNotification}
+                    </Text>
+                  </View>
+                  <Pressable onPress={hideNotificationBanner} className="p-2">
+                    <Ionicons name="close" size={20} color={isDarkMode ? "#BFDBFE" : "#1E3A8A"} />
+                  </Pressable>
+                </View>
+              </View>
+            </Pressable>
+          </SafeAreaView>
+        </Animated.View>
+      )}
     </View>
   );
 }

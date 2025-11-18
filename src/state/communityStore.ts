@@ -4,6 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CommunityTip } from "../types/minecraft";
 
 export type PostType = "plan" | "idea";
+export type NotificationType = "like" | "comment";
 
 export interface Comment {
   id: string;
@@ -29,9 +30,23 @@ export interface CommunityPost {
   updatedAt: string;
 }
 
+export interface CommunityNotification {
+  id: string;
+  type: NotificationType;
+  postId: string;
+  postTitle: string;
+  fromUserId: string;
+  fromUsername: string;
+  toUserId: string; // The post author who receives the notification
+  message: string;
+  read: boolean;
+  createdAt: string;
+}
+
 interface CommunityState {
   tips: CommunityTip[];
   posts: CommunityPost[];
+  notifications: CommunityNotification[];
 
   // Tip actions
   addTip: (tip: CommunityTip) => void;
@@ -47,11 +62,18 @@ interface CommunityState {
   getUserPosts: (userId: string) => CommunityPost[];
 
   // Like actions
-  toggleLike: (postId: string, userId: string) => void;
+  toggleLike: (postId: string, userId: string, username: string) => void;
 
   // Comment actions
   addComment: (postId: string, comment: Comment) => void;
   deleteComment: (postId: string, commentId: string) => void;
+
+  // Notification actions
+  addNotification: (notification: CommunityNotification) => void;
+  getUserNotifications: (userId: string) => CommunityNotification[];
+  markNotificationAsRead: (notificationId: string) => void;
+  getUnreadCount: (userId: string) => number;
+  clearNotifications: (userId: string) => void;
 }
 
 export const useCommunityStore = create<CommunityState>()(
@@ -59,6 +81,7 @@ export const useCommunityStore = create<CommunityState>()(
     (set, get) => ({
       tips: [],
       posts: [],
+      notifications: [],
 
       // Tip methods
       addTip: (tip) =>
@@ -113,7 +136,7 @@ export const useCommunityStore = create<CommunityState>()(
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       },
 
-      toggleLike: (postId, userId) =>
+      toggleLike: (postId, userId, username) =>
         set((state) => {
           const post = state.posts.find((p) => p.id === postId);
           if (!post) return state;
@@ -123,27 +146,70 @@ export const useCommunityStore = create<CommunityState>()(
             ? post.likes.filter((id) => id !== userId)
             : [...post.likes, userId];
 
+          // Create notification if it's a new like and not the post author liking their own post
+          const newNotifications = [...state.notifications];
+          if (!hasLiked && userId !== post.userId) {
+            const notification: CommunityNotification = {
+              id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+              type: "like",
+              postId: post.id,
+              postTitle: post.title,
+              fromUserId: userId,
+              fromUsername: username,
+              toUserId: post.userId,
+              message: `${username} liked your post "${post.title}"`,
+              read: false,
+              createdAt: new Date().toISOString(),
+            };
+            newNotifications.push(notification);
+          }
+
           return {
             posts: state.posts.map((p) =>
               p.id === postId
                 ? { ...p, likes: newLikes, updatedAt: new Date().toISOString() }
                 : p
             ),
+            notifications: newNotifications,
           };
         }),
 
       addComment: (postId, comment) =>
-        set((state) => ({
-          posts: state.posts.map((post) =>
-            post.id === postId
-              ? {
-                  ...post,
-                  comments: [...post.comments, comment],
-                  updatedAt: new Date().toISOString(),
-                }
-              : post
-          ),
-        })),
+        set((state) => {
+          const post = state.posts.find((p) => p.id === postId);
+          if (!post) return state;
+
+          // Create notification if not the post author commenting on their own post
+          const newNotifications = [...state.notifications];
+          if (comment.userId !== post.userId) {
+            const notification: CommunityNotification = {
+              id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+              type: "comment",
+              postId: post.id,
+              postTitle: post.title,
+              fromUserId: comment.userId,
+              fromUsername: comment.username,
+              toUserId: post.userId,
+              message: `${comment.username} commented on "${post.title}"`,
+              read: false,
+              createdAt: new Date().toISOString(),
+            };
+            newNotifications.push(notification);
+          }
+
+          return {
+            posts: state.posts.map((p) =>
+              p.id === postId
+                ? {
+                    ...p,
+                    comments: [...p.comments, comment],
+                    updatedAt: new Date().toISOString(),
+                  }
+                : p
+            ),
+            notifications: newNotifications,
+          };
+        }),
 
       deleteComment: (postId, commentId) =>
         set((state) => ({
@@ -156,6 +222,36 @@ export const useCommunityStore = create<CommunityState>()(
                 }
               : post
           ),
+        })),
+
+      // Notification methods
+      addNotification: (notification) =>
+        set((state) => ({
+          notifications: [notification, ...state.notifications],
+        })),
+
+      getUserNotifications: (userId) => {
+        const state = get();
+        return state.notifications
+          .filter((n) => n.toUserId === userId)
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      },
+
+      markNotificationAsRead: (notificationId) =>
+        set((state) => ({
+          notifications: state.notifications.map((n) =>
+            n.id === notificationId ? { ...n, read: true } : n
+          ),
+        })),
+
+      getUnreadCount: (userId) => {
+        const state = get();
+        return state.notifications.filter((n) => n.toUserId === userId && !n.read).length;
+      },
+
+      clearNotifications: (userId) =>
+        set((state) => ({
+          notifications: state.notifications.filter((n) => n.toUserId !== userId),
         })),
     }),
     {

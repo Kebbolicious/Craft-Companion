@@ -43,8 +43,8 @@ export default function PostDetailScreen() {
   const isOwnPost = userId === post.userId;
 
   const handleLike = () => {
-    if (userId) {
-      toggleLike(post.id, userId);
+    if (userId && username) {
+      toggleLike(post.id, userId, username);
     }
   };
 
