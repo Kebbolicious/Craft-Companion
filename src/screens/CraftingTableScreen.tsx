@@ -87,8 +87,9 @@ export default function CraftingTableScreen() {
       return null;
     }
 
-    const cellSize = isMini ? "w-12 h-12" : "w-16 h-16";
-    const textSize = isMini ? "text-[10px]" : "text-xs";
+    const cellSize = isMini ? "w-16 h-20" : "w-20 h-24";
+    const textSize = isMini ? "text-[9px]" : "text-[10px]";
+    const imageSize = isMini ? 24 : 32;
 
     return (
       <View className="items-center mb-6">
@@ -99,17 +100,21 @@ export default function CraftingTableScreen() {
               {row.map((cell, cellIndex) => (
                 <View
                   key={`${rowIndex}-${cellIndex}`}
-                  className={`${cellSize} border-2 items-center justify-center m-1`}
+                  className={`${cellSize} border-2 items-center justify-center m-1 p-1`}
                   style={{ backgroundColor: theme.card, borderColor: theme.border }}
                 >
                   {cell && cell !== "null" && (
-                    <View className="items-center justify-center flex-1 w-full">
+                    <View className="items-center justify-center w-full h-full">
                       <Image
                         source={{ uri: getMinecraftItemImageSmart(cell) }}
-                        className={isMini ? "w-8 h-8" : "w-10 h-10"}
+                        style={{ width: imageSize, height: imageSize }}
                         resizeMode="contain"
                       />
-                      <Text className={`${textSize} text-center mt-1`} numberOfLines={isMini ? 1 : 2} style={{ color: theme.textSecondary }}>
+                      <Text
+                        className={`${textSize} text-center mt-1`}
+                        numberOfLines={2}
+                        style={{ color: theme.textSecondary }}
+                      >
                         {cell}
                       </Text>
                     </View>
