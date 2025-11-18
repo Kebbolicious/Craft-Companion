@@ -55,12 +55,14 @@ export default function MinecraftItemImage({ itemName, size }: MinecraftItemImag
           setIsGenerating(false);
         })
         .catch((error) => {
-          console.error(`Failed to generate AI image for ${itemName}:`, error);
           setIsGenerating(false);
 
-          // If rate limited, show placeholder instead
+          // If rate limited, show placeholder instead (this is expected behavior)
           if (error.message === "RATE_LIMITED") {
+            console.log(`[Minecraft Image] Rate limited, showing placeholder for: ${itemName}`);
             setShowPlaceholder(true);
+          } else {
+            console.error(`Failed to generate AI image for ${itemName}:`, error);
           }
         });
     }
