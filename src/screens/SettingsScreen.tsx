@@ -270,10 +270,10 @@ export default function SettingsScreen() {
               </View>
             </View>
 
-            <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mt-4">
+            <View className="border-2 rounded-xl p-4 mt-4" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8", borderColor: isDarkMode ? "#854D0E" : "#FEF08A" }}>
               <View className="flex-row items-start">
                 <Ionicons name="information-circle" size={20} color="#F59E0B" />
-                <Text style={{ color: theme.textSecondary }} className="text-xs ml-2 flex-1 leading-5">
+                <Text className="text-xs ml-2 flex-1 leading-5" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>
                   {t.settings.disclaimer}
                 </Text>
               </View>

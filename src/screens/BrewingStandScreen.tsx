@@ -415,10 +415,10 @@ export default function BrewingStandScreen() {
 
             {/* Info Box */}
             {!recipe && !isLoading && !error && (
-              <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mt-4">
+              <View className="border-2 rounded-xl p-4 mt-4" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8", borderColor: isDarkMode ? "#854D0E" : "#FEF08A" }}>
                 <View className="flex-row items-start">
                   <Ionicons name="information-circle" size={24} color="#F59E0B" />
-                  <Text className="ml-3 flex-1 leading-6" style={{ color: theme.textSecondary }}>
+                  <Text className="ml-3 flex-1 leading-6" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>
                     {t.brewingStand.infoMessage} {minecraftEdition === "java" ? t.craftingTable.javaEdition : t.craftingTable.bedrockEdition} {t.craftingTable.edition}.
                   </Text>
                 </View>
