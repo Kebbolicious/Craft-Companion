@@ -35,6 +35,7 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - Look up crafting recipes for any Minecraft item
 - Visual crafting grid showing item placement with **Minecraft item images**
 - Complete materials list with item icons
+- **AI-powered image fallback**: If external APIs fail, the app automatically generates accurate Minecraft-style item images using AI
 - Edition-specific recipes
 - **Nested recipe exploration**: Tap on any material to view its crafting recipe
 - **Smart fuzzy search**: Get suggestions for similar items when search doesn match exactly
@@ -168,7 +169,7 @@ src/
 │   ├── openai.ts                 # OpenAI client
 │   └── grok.ts                   # Grok client
 ├── components/
-│   └── MinecraftItemImage.tsx    # Smart Minecraft item image with fallback
+│   └── MinecraftItemImage.tsx    # Smart Minecraft item image with AI fallback
 ├── hooks/
 │   └── useTranslation.ts         # i18n translation hook
 ├── i18n/
@@ -207,7 +208,8 @@ src/
 │   └── minecraft.ts              # Minecraft-specific types
 └── utils/
     ├── cn.ts                     # TailwindCSS class merger
-    └── minecraft-images.ts       # Minecraft item image fetching utility
+    ├── minecraft-images.ts       # Minecraft item image fetching utility
+    └── minecraft-image-cache.ts  # AI-powered image generation & caching
 ```
 
 ## Key Features Explained
