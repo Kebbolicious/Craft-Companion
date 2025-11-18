@@ -68,6 +68,7 @@ const itemNameMappings: Record<string, string> = {
   "eichenholz": "oak_log",
   "stein": "stone",
   "bruchstein": "cobblestone",
+  "bruchtstein": "cobblestone",  // Common typo/alternate spelling
   "kopfsteinpflaster": "cobblestone",
   "eisenbarren": "iron_ingot",
   "goldbarren": "gold_ingot",
