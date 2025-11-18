@@ -78,7 +78,7 @@ export default function SettingsScreen() {
     }
 
     if (trimmedUsername.toLowerCase() === username?.toLowerCase()) {
-      setUsernameError("This is your current username");
+      setUsernameError(t.community.usernameIsCurrent);
       return;
     }
 
@@ -101,7 +101,7 @@ export default function SettingsScreen() {
       setIsUsernameChangeModalVisible(false);
       setNewUsernameInput("");
       setUsernameError("");
-      Alert.alert("Success", "Username changed successfully!");
+      Alert.alert(t.community.usernameChangeSuccess, t.community.usernameChangedSuccessfully);
     }
   };
 
@@ -412,7 +412,7 @@ export default function SettingsScreen() {
               {/* Current Username */}
               <View className="mb-6">
                 <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">
-                  Current Username
+                  {t.community.currentUsername}
                 </Text>
                 <View
                   className="rounded-lg border-2 px-4 py-3"
@@ -427,7 +427,7 @@ export default function SettingsScreen() {
               {/* New Username Input */}
               <View className="mb-6">
                 <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">
-                  New Username
+                  {t.community.newUsername}
                 </Text>
                 <TextInput
                   className="rounded-lg border-2 px-4 py-3 text-base"

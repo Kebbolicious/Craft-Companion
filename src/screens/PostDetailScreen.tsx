@@ -34,7 +34,7 @@ export default function PostDetailScreen() {
   if (!post) {
     return (
       <View className="flex-1 items-center justify-center" style={{ backgroundColor: theme.background }}>
-        <Text style={{ color: theme.text }}>Post not found</Text>
+        <Text style={{ color: theme.text }}>{t.community.postNotFound}</Text>
       </View>
     );
   }
@@ -217,7 +217,7 @@ export default function PostDetailScreen() {
                   <View className="items-center py-8">
                     <Ionicons name="chatbubbles-outline" size={48} color={theme.textMuted} />
                     <Text style={{ color: theme.textSecondary }} className="mt-3 text-center">
-                      No comments yet. Be the first to comment!
+                      {t.community.noComments}
                     </Text>
                   </View>
                 ) : (

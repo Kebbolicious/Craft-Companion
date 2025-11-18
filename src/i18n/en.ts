@@ -203,6 +203,13 @@ export default {
     cancel: "Cancel",
     myPosts: "My Posts",
     viewDetails: "View Details",
+    postNotFound: "Post not found",
+    noComments: "No comments yet. Be the first to comment!",
+    currentUsername: "Current Username",
+    newUsername: "New Username",
+    usernameIsCurrent: "This is your current username",
+    usernameChangeSuccess: "Success",
+    usernameChangedSuccessfully: "Username changed successfully!",
   },
 
   // Common
