@@ -23,6 +23,7 @@ export interface CraftingRecipe {
   pattern?: string[][];
   description: string;
   suggestions?: string[] | null;
+  whereToFind?: string | null;
 }
 
 // Build Step Interface

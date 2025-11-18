@@ -176,6 +176,19 @@ export default function ProjectDetailScreen() {
                 <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
                   <Text className="text-gray-700 leading-6">{nestedRecipe.description}</Text>
                 </View>
+
+                {/* Where to Find */}
+                {nestedRecipe.whereToFind && (
+                  <View className="bg-green-50 border-l-4 border-green-400 p-4 rounded mt-4">
+                    <View className="flex-row items-start">
+                      <Ionicons name="location" size={18} color="#7CB342" />
+                      <View className="ml-2 flex-1">
+                        <Text className="text-sm font-semibold text-gray-800 mb-1">{t.craftingTable.whereToFind}</Text>
+                        <Text className="text-sm text-gray-700 leading-5">{nestedRecipe.whereToFind}</Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
               </View>
             ) : (
               <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">

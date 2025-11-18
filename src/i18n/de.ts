@@ -52,6 +52,7 @@ export default {
     recipeDetails: "Rezeptdetails",
     tapToViewRecipe: "Tippe auf ein Material, um sein Rezept anzuzeigen",
     similarItems: "Ähnliche Gegenstände",
+    whereToFind: "Wo zu finden",
   },
 
   // Saved Projects Screen

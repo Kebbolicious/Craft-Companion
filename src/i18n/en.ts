@@ -52,6 +52,7 @@ export default {
     recipeDetails: "Recipe Details",
     tapToViewRecipe: "Tap any material to view its crafting recipe",
     similarItems: "Similar Items",
+    whereToFind: "Where to Find",
   },
 
   // Saved Projects Screen
