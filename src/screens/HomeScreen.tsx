@@ -8,9 +8,11 @@ import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { useProjectsStore } from "../state/projectsStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useUserStore } from "../state/userStore";
 import { Difficulty, MinecraftEdition } from "../types/minecraft";
 import { generateProjectInfo } from "../api/minecraft-service";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -21,6 +23,9 @@ export default function HomeScreen() {
   const language = useLanguageStore((s) => s.language);
   const recentSearches = useProjectsStore((s) => s.recentSearches);
   const addRecentSearch = useProjectsStore((s) => s.addRecentSearch);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+
+  const theme = getThemeColors(isDarkMode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty>("easy");
@@ -86,17 +91,18 @@ export default function HomeScreen() {
             </View>
 
             {/* Main Content Card */}
-            <View className="flex-1 bg-white rounded-t-3xl px-6 pt-8 pb-6" style={{ minHeight: 600 }}>
+            <View style={{ backgroundColor: theme.background, minHeight: 600 }} className="flex-1 rounded-t-3xl px-6 pt-8 pb-6">
               {/* Search Section */}
-              <Text className="text-2xl font-bold text-gray-800 mb-4">{t.home.whatToBuild}</Text>
+              <Text style={{ color: theme.text }} className="text-2xl font-bold mb-4">{t.home.whatToBuild}</Text>
 
-              <View className="bg-gray-100 rounded-xl p-4 mb-4 border-2 border-gray-200">
+              <View style={{ backgroundColor: theme.input, borderColor: theme.inputBorder }} className="rounded-xl p-4 mb-4 border-2">
                 <TextInput
                   value={searchQuery}
                   onChangeText={setSearchQuery}
                   placeholder={t.home.searchPlaceholder}
-                  placeholderTextColor="#9CA3AF"
-                  className="text-base text-gray-800 mb-0"
+                  placeholderTextColor={theme.inputPlaceholder}
+                  style={{ color: theme.text }}
+                  className="text-base mb-0"
                   onSubmitEditing={handleSearch}
                   editable={!isLoading}
                   autoCapitalize="none"
@@ -105,7 +111,7 @@ export default function HomeScreen() {
               </View>
 
               {/* Difficulty Selection */}
-              <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.difficultyLevel}</Text>
+              <Text style={{ color: theme.text }} className="text-lg font-semibold mb-3">{t.home.difficultyLevel}</Text>
               <View className="flex-row mb-6">
                 {difficultyOptions.map((option) => (
                   <Pressable
@@ -145,24 +151,25 @@ export default function HomeScreen() {
 
               {/* Error Message */}
               {error && (
-                <View className="bg-red-100 border-2 border-red-300 rounded-lg p-3 mb-4">
-                  <Text className="text-red-700 text-center">{error}</Text>
+                <View style={{ backgroundColor: theme.error + "20", borderColor: theme.error }} className="border-2 rounded-lg p-3 mb-4">
+                  <Text style={{ color: theme.error }} className="text-center">{error}</Text>
                 </View>
               )}
 
               {/* Recent Searches */}
               {recentSearches.length > 0 && (
                 <View className="mt-4">
-                  <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.recentSearches}</Text>
+                  <Text style={{ color: theme.text }} className="text-lg font-semibold mb-3">{t.home.recentSearches}</Text>
                   <View className="flex-row flex-wrap">
                     {recentSearches.slice(0, 6).map((search, index) => (
                       <Pressable
                         key={index}
                         onPress={() => handleRecentSearchPress(search)}
-                        className="bg-gray-200 rounded-full px-4 py-2 mr-2 mb-2"
+                        style={{ backgroundColor: theme.backgroundTertiary }}
+                        className="rounded-full px-4 py-2 mr-2 mb-2"
                         disabled={isLoading}
                       >
-                        <Text className="text-gray-700">{search}</Text>
+                        <Text style={{ color: theme.text }}>{search}</Text>
                       </Pressable>
                     ))}
                   </View>
@@ -171,7 +178,7 @@ export default function HomeScreen() {
 
               {/* Quick Actions */}
               <View className="mt-8">
-                <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.quickAccess}</Text>
+                <Text style={{ color: theme.text }} className="text-lg font-semibold mb-3">{t.home.quickAccess}</Text>
 
                 {/* First Row */}
                 <View className="flex-row mb-3">
