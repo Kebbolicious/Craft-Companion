@@ -78,6 +78,88 @@ Important:
   }
 };
 
+export const modifyProject = async (
+  existingProject: Project,
+  modificationRequest: string,
+  language: SupportedLanguage
+): Promise<Project> => {
+  const languageInstruction = getLanguageInstruction(language);
+
+  const prompt = `You are a Minecraft expert. The user has an existing build: "${existingProject.name}" and wants to modify it.
+
+${languageInstruction}
+
+EXISTING PROJECT:
+Name: ${existingProject.name}
+Description: ${existingProject.description}
+Difficulty: ${existingProject.difficulty}
+Edition: ${existingProject.edition === "java" ? "Java Edition" : "Bedrock Edition"}
+
+Current Materials:
+${existingProject.materials.map((m) => `- ${m.name} (${m.quantity})`).join("\n")}
+
+Current Steps:
+${existingProject.steps.map((s) => `${s.stepNumber}. ${s.title}: ${s.description}`).join("\n")}
+
+USER MODIFICATION REQUEST: "${modificationRequest}"
+
+Based on the user's request, generate an UPDATED version of this project. Keep the same general concept but incorporate their requested changes. For example:
+- If they ask to "add automation", add redstone and automatic mechanisms
+- If they ask to "make it bigger", increase scale and materials
+- If they ask to "simplify it", reduce complexity
+- If they ask to "add [feature]", incorporate that feature
+
+Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
+{
+  "name": "updated project name ${language === "de" ? "(in German)" : "(in English)"}",
+  "category": "farm" or "house" or "redstone" or "other",
+  "description": "updated description ${language === "de" ? "(in German)" : "(in English)"}",
+  "materials": [{"id": "unique-id", "name": "item name ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
+  "steps": [{"id": "step-id", "stepNumber": number, "title": "step title ${language === "de" ? "(in German)" : "(in English)"}", "description": "detailed instruction ${language === "de" ? "(in German)" : "(in English)"}", "tip": "helpful tip ${language === "de" ? "(in German)" : "(in English)"}"}],
+  "estimatedTime": "time estimate ${language === "de" ? "(in German)" : "(in English)"}",
+  "efficiency": "efficiency description ${language === "de" ? "(in German)" : "(in English)"}"
+}
+
+Important:
+- Maintain the core concept of the original build
+- Incorporate the user's requested modifications
+- Keep it practical for ${existingProject.edition}
+- Include 5-10 detailed steps
+- ${language === "de" ? "ALL TEXT MUST BE IN GERMAN" : "ALL TEXT MUST BE IN ENGLISH"}`;
+
+  try {
+    const response = await getOpenAIChatResponse(prompt);
+    const content = response.content.trim();
+
+    let jsonStr = content;
+    if (content.startsWith("```")) {
+      jsonStr = content.replace(/```json?\n?/g, "").replace(/```\n?$/g, "").trim();
+    }
+
+    const projectData = JSON.parse(jsonStr);
+
+    const modifiedProject: Project = {
+      id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: projectData.name || existingProject.name,
+      category: projectData.category || existingProject.category,
+      difficulty: existingProject.difficulty,
+      edition: existingProject.edition,
+      description: projectData.description || existingProject.description,
+      materials: projectData.materials || existingProject.materials,
+      steps: projectData.steps || existingProject.steps,
+      estimatedTime: projectData.estimatedTime || existingProject.estimatedTime,
+      efficiency: projectData.efficiency || existingProject.efficiency,
+      createdAt: Date.now(),
+      isSaved: false,
+    };
+
+    return modifiedProject;
+  } catch (error) {
+    console.error("Error modifying project:", error);
+    throw new Error("Failed to modify project. Please try again.");
+  }
+};
+
 export const getCraftingRecipe = async (
   itemName: string,
   edition: MinecraftEdition,

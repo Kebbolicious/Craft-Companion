@@ -11,7 +11,7 @@ import { useLanguageStore } from "../state/languageStore";
 import { useProgressStore } from "../state/progressStore";
 import { useUserStore } from "../state/userStore";
 import { useCommunityStore } from "../state/communityStore";
-import { getCraftingRecipe } from "../api/minecraft-service";
+import { getCraftingRecipe, modifyProject } from "../api/minecraft-service";
 import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
@@ -65,6 +65,9 @@ export default function ProjectDetailScreen() {
   const [calculatorQuantity, setCalculatorQuantity] = useState(1);
   const [calculatedMaterials, setCalculatedMaterials] = useState<Array<{ name: string; quantity: number }>>([]);
   const [isCalculating, setIsCalculating] = useState(false);
+  const [isModifyModalVisible, setIsModifyModalVisible] = useState(false);
+  const [modifyPrompt, setModifyPrompt] = useState("");
+  const [isModifying, setIsModifying] = useState(false);
 
   React.useEffect(() => {
     initializeProgress(project.id);
@@ -158,6 +161,25 @@ export default function ProjectDetailScreen() {
       });
     } catch (error) {
       console.error("Error sharing:", error);
+    }
+  };
+
+  const handleModifyProject = async () => {
+    if (!modifyPrompt.trim()) return;
+
+    setIsModifying(true);
+    try {
+      const modifiedProject = await modifyProject(project, modifyPrompt.trim(), language);
+      setIsModifyModalVisible(false);
+      setModifyPrompt("");
+
+      // Navigate to the modified project
+      navigation.replace("ProjectDetail", { project: modifiedProject });
+    } catch (error) {
+      console.error("Error modifying project:", error);
+      alert("Failed to modify project. Please try again.");
+    } finally {
+      setIsModifying(false);
     }
   };
 
@@ -345,6 +367,9 @@ export default function ProjectDetailScreen() {
             <Ionicons name="arrow-back" size={24} color={theme.text} />
           </Pressable>
           <View className="flex-row">
+            <Pressable onPress={() => setIsModifyModalVisible(true)} className="p-2 mr-2">
+              <Ionicons name="create-outline" size={24} color={theme.text} />
+            </Pressable>
             <Pressable onPress={handleShare} className="p-2 mr-2">
               <Ionicons name="share-outline" size={24} color={theme.text} />
             </Pressable>
@@ -386,7 +411,6 @@ export default function ProjectDetailScreen() {
             <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-4 border-2">
               {project.materials.map((material, index) => {
                 const isChecked = buildProgress?.checkedMaterials.includes(material.id) || false;
-                console.log("Material:", material.name, "ID:", material.id, "Checked:", isChecked);
                 return (
                   <View
                     key={material.id}
@@ -395,10 +419,7 @@ export default function ProjectDetailScreen() {
                   >
                     <View className="flex-row items-center flex-1">
                       <Pressable
-                        onPress={() => {
-                          console.log("Checkbox pressed for:", material.name, "ID:", material.id);
-                          toggleMaterial(project.id, material.id);
-                        }}
+                        onPress={() => toggleMaterial(project.id, material.id)}
                         className="w-6 h-6 rounded border-2 items-center justify-center mr-3"
                         style={{ backgroundColor: isChecked ? "#7CB342" : theme.card, borderColor: isChecked ? "#7CB342" : theme.border }}
                         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -701,6 +722,77 @@ export default function ProjectDetailScreen() {
                 <Text className="text-red-700 text-center">{t.common.error || "Unable to calculate materials"}</Text>
               </View>
             )}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      {/* Modify Project Modal */}
+      <Modal visible={isModifyModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsModifyModalVisible(false)}>
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
+          {/* Modal Header */}
+          <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
+            <Text className="text-xl font-bold text-white flex-1">Modify Project</Text>
+            <Pressable onPress={() => setIsModifyModalVisible(false)} className="p-2">
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <View className="mb-6">
+              <Text style={{ color: theme.text }} className="text-lg font-bold mb-2">Current Project: {project.name}</Text>
+              <Text style={{ color: theme.textSecondary }} className="text-sm mb-4">{project.description}</Text>
+
+              <View className="border-2 rounded-xl p-4 mb-4" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8", borderColor: isDarkMode ? "#854D0E" : "#FEF08A" }}>
+                <View className="flex-row items-start">
+                  <Ionicons name="information-circle" size={20} color="#F59E0B" />
+                  <Text className="text-sm ml-2 flex-1 leading-6" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>
+                    Describe how you want to modify this project. For example: &ldquo;add automation&rdquo;, &ldquo;make it bigger&rdquo;, &ldquo;simplify it&rdquo;, &ldquo;add redstone contraptions&rdquo;, etc.
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">What changes do you want?</Text>
+              <TextInput
+                value={modifyPrompt}
+                onChangeText={setModifyPrompt}
+                placeholder="e.g., Add full automation with redstone..."
+                placeholderTextColor={theme.inputPlaceholder}
+                multiline
+                numberOfLines={4}
+                className="border-2 rounded-lg p-4 text-base"
+                style={{
+                  backgroundColor: theme.input,
+                  borderColor: theme.inputBorder,
+                  color: theme.text,
+                  minHeight: 120,
+                  textAlignVertical: "top",
+                }}
+                editable={!isModifying}
+              />
+
+              <Pressable
+                onPress={handleModifyProject}
+                disabled={!modifyPrompt.trim() || isModifying}
+                className="mt-6 rounded-xl py-4 items-center"
+                style={{
+                  backgroundColor: !modifyPrompt.trim() || isModifying ? theme.border : "#7CB342",
+                  opacity: !modifyPrompt.trim() || isModifying ? 0.5 : 1,
+                }}
+              >
+                {isModifying ? (
+                  <View className="flex-row items-center">
+                    <ActivityIndicator size="small" color="white" />
+                    <Text className="text-white font-bold text-lg ml-2">Generating...</Text>
+                  </View>
+                ) : (
+                  <Text className="text-white font-bold text-lg">Generate Modified Project</Text>
+                )}
+              </Pressable>
+
+              <Text style={{ color: theme.textMuted }} className="text-xs text-center mt-4 leading-5">
+                This will create a new project based on your current one with the requested modifications. Your original project will remain unchanged.
+              </Text>
+            </View>
           </ScrollView>
         </SafeAreaView>
       </Modal>
