@@ -24,6 +24,7 @@ export interface CraftingRecipe {
   description: string;
   suggestions?: string[] | null;
   whereToFind?: string | null;
+  outputQuantity?: number; // How many items this recipe produces (default 1)
 }
 
 // Brewing Recipe Interface

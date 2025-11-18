@@ -41,6 +41,10 @@ export default {
     materialsNeeded: "Benötigte Materialien",
     buildSteps: "Bauanleitung",
     tip: "Tipp",
+    materialCalculator: "Material-Rechner",
+    totalMaterialsNeeded: "Benötigte Basismaterialien insgesamt",
+    calculatorDescription: "Dies sind alle Basismaterialien, die du sammeln musst, um herzustellen",
+    calculatorTip: "Tipp: Dieser Rechner zerlegt komplexe Rezepte in ihre Basismaterialien, damit du genau weißt, was du sammeln musst!",
   },
 
   // Crafting Table Screen

@@ -62,6 +62,11 @@ export default function ProjectDetailScreen() {
   const [nestedRecipe, setNestedRecipe] = useState<CraftingRecipe | null>(null);
   const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
   const [isLoadingNested, setIsLoadingNested] = useState(false);
+  const [isMaterialCalculatorVisible, setIsMaterialCalculatorVisible] = useState(false);
+  const [calculatorMaterialName, setCalculatorMaterialName] = useState("");
+  const [calculatorQuantity, setCalculatorQuantity] = useState(1);
+  const [calculatedMaterials, setCalculatedMaterials] = useState<Array<{ name: string; quantity: number }>>([]);
+  const [isCalculating, setIsCalculating] = useState(false);
 
   const toggleSave = () => {
     if (isSaved) {
@@ -96,6 +101,65 @@ export default function ProjectDetailScreen() {
       setNestedRecipe(null);
     } finally {
       setIsLoadingNested(false);
+    }
+  };
+
+  const calculateTotalMaterials = async (materialName: string, quantity: number, depth = 0): Promise<Record<string, number>> => {
+    // Prevent infinite recursion
+    if (depth > 5) {
+      return { [materialName]: quantity };
+    }
+
+    try {
+      const recipe = await getCraftingRecipe(materialName, minecraftEdition, language);
+
+      // If the recipe has no materials (base material), return it
+      if (!recipe.materials || recipe.materials.length === 0) {
+        return { [materialName]: quantity };
+      }
+
+      // Calculate how many times we need to craft this recipe
+      const craftingIterations = Math.ceil(quantity / (recipe.outputQuantity || 1));
+
+      // Recursively calculate materials for each sub-material
+      const totalMaterials: Record<string, number> = {};
+
+      for (const material of recipe.materials) {
+        const neededQuantity = material.quantity * craftingIterations;
+        const subMaterials = await calculateTotalMaterials(material.name, neededQuantity, depth + 1);
+
+        // Merge sub-materials into total
+        for (const [subName, subQuantity] of Object.entries(subMaterials)) {
+          totalMaterials[subName] = (totalMaterials[subName] || 0) + subQuantity;
+        }
+      }
+
+      return totalMaterials;
+    } catch (err) {
+      // If we cannot get the recipe, treat it as a base material
+      return { [materialName]: quantity };
+    }
+  };
+
+  const handleMaterialCalculator = async (materialName: string, quantity: number) => {
+    setCalculatorMaterialName(materialName);
+    setCalculatorQuantity(quantity);
+    setIsMaterialCalculatorVisible(true);
+    setIsCalculating(true);
+    setCalculatedMaterials([]);
+
+    try {
+      const materialsMap = await calculateTotalMaterials(materialName, quantity);
+      const materialsArray = Object.entries(materialsMap)
+        .map(([name, qty]) => ({ name, quantity: qty }))
+        .sort((a, b) => b.quantity - a.quantity);
+
+      setCalculatedMaterials(materialsArray);
+    } catch (err) {
+      console.error("Error calculating materials:", err);
+      setCalculatedMaterials([]);
+    } finally {
+      setIsCalculating(false);
     }
   };
 
@@ -362,12 +426,17 @@ export default function ProjectDetailScreen() {
                         {material.name}
                       </Text>
                     </Pressable>
-                    <Pressable onPress={() => handleMaterialPress(material.name)} className="flex-row items-center ml-2">
-                      <Ionicons name="search" size={16} color="#7CB342" />
-                      <View className="bg-[#7CB342] rounded-full px-3 py-1 ml-2">
+                    <View className="flex-row items-center ml-2">
+                      <Pressable onPress={() => handleMaterialCalculator(material.name, material.quantity)} className="mr-2 p-1">
+                        <Ionicons name="calculator" size={18} color="#2196F3" />
+                      </Pressable>
+                      <Pressable onPress={() => handleMaterialPress(material.name)} className="mr-2 p-1">
+                        <Ionicons name="search" size={16} color="#7CB342" />
+                      </Pressable>
+                      <View className="bg-[#7CB342] rounded-full px-3 py-1">
                         <Text className="text-white font-semibold">{material.quantity}</Text>
                       </View>
-                    </Pressable>
+                    </View>
                   </View>
                 );
               })}
@@ -572,6 +641,77 @@ export default function ProjectDetailScreen() {
               <Text className="text-white font-bold text-lg">{t.communityTips.postTip}</Text>
             </Pressable>
           </View>
+        </SafeAreaView>
+      </Modal>
+
+      {/* Material Calculator Modal */}
+      <Modal visible={isMaterialCalculatorVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsMaterialCalculatorVisible(false)}>
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
+          <View className="flex-row items-center justify-between px-4 py-3 bg-[#2196F3] border-b-4 border-[#1976D2]">
+            <View className="flex-1">
+              <Text className="text-xl font-bold text-white">{t.projectDetail.materialCalculator || "Material Calculator"}</Text>
+              <Text className="text-sm text-white/80">{calculatorQuantity}x {calculatorMaterialName}</Text>
+            </View>
+            <Pressable onPress={() => setIsMaterialCalculatorVisible(false)} className="p-2">
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+            {isCalculating ? (
+              <View className="py-12 items-center">
+                <ActivityIndicator size="large" color="#2196F3" />
+                <Text style={{ color: theme.textSecondary }} className="mt-4">{t.common.loading || "Calculating..."}</Text>
+              </View>
+            ) : calculatedMaterials.length > 0 ? (
+              <View>
+                <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-4 mb-4 border-2">
+                  <View className="flex-row items-center mb-3">
+                    <Ionicons name="information-circle" size={20} color="#2196F3" />
+                    <Text style={{ color: theme.text }} className="text-sm font-semibold ml-2">
+                      {t.projectDetail.totalMaterialsNeeded || "Total Base Materials Needed"}
+                    </Text>
+                  </View>
+                  <Text style={{ color: theme.textSecondary }} className="text-xs leading-5">
+                    {t.projectDetail.calculatorDescription || "These are all the base materials you need to collect to craft"} {calculatorQuantity}x {calculatorMaterialName}.
+                  </Text>
+                </View>
+
+                <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-4 border-2">
+                  {calculatedMaterials.map((material, index) => (
+                    <View
+                      key={material.name}
+                      style={{ borderBottomColor: theme.border }}
+                      className={`flex-row items-center justify-between py-3 ${index < calculatedMaterials.length - 1 ? "border-b" : ""}`}
+                    >
+                      <View className="flex-row items-center flex-1">
+                        <View className="w-8 h-8 bg-[#2196F3]/10 rounded-full items-center justify-center mr-3">
+                          <Ionicons name="cube" size={16} color="#2196F3" />
+                        </View>
+                        <Text style={{ color: theme.text }} className="text-base flex-1">{material.name}</Text>
+                      </View>
+                      <View className="bg-[#2196F3] rounded-full px-4 py-2">
+                        <Text className="text-white font-bold text-base">{material.quantity}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={{ backgroundColor: "#E3F2FD", borderColor: "#2196F3" }} className="rounded-xl p-4 mt-4 border-l-4">
+                  <View className="flex-row items-start">
+                    <Ionicons name="bulb" size={18} color="#2196F3" />
+                    <Text style={{ color: theme.textSecondary }} className="text-xs ml-2 flex-1 leading-5">
+                      {t.projectDetail.calculatorTip || "Tip: This calculator breaks down complex recipes into their base materials, so you know exactly what to collect!"}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">
+                <Text className="text-red-700 text-center">{t.common.error || "Unable to calculate materials"}</Text>
+              </View>
+            )}
+          </ScrollView>
         </SafeAreaView>
       </Modal>
     </View>

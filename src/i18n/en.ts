@@ -41,6 +41,10 @@ export default {
     materialsNeeded: "Materials Needed",
     buildSteps: "Build Steps",
     tip: "Tip",
+    materialCalculator: "Material Calculator",
+    totalMaterialsNeeded: "Total Base Materials Needed",
+    calculatorDescription: "These are all the base materials you need to collect to craft",
+    calculatorTip: "Tip: This calculator breaks down complex recipes into their base materials, so you know exactly what to collect!",
   },
 
   // Crafting Table Screen
