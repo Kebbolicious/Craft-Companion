@@ -331,26 +331,26 @@ export default function ProjectDetailScreen() {
                 )}
 
                 {/* Description */}
-                <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text style={{ color: theme.textSecondary }} className="leading-6">{nestedRecipe.description}</Text>
+                <View className="border-l-4 border-blue-400 p-4 rounded" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
+                  <Text style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }} className="leading-6">{nestedRecipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
                 {nestedRecipe.whereToFind && (
-                  <View className="bg-green-50 border-l-4 border-green-400 p-4 rounded mt-4">
+                  <View className="border-l-4 border-green-400 p-4 rounded mt-4" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7" }}>
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text style={{ color: theme.text }} className="text-sm font-semibold mb-1">{t.craftingTable.whereToFind}</Text>
-                        <Text style={{ color: theme.textSecondary }} className="text-sm leading-5">{nestedRecipe.whereToFind}</Text>
+                        <Text style={{ color: isDarkMode ? "#BBF7D0" : "#14532D" }} className="text-sm font-semibold mb-1">{t.craftingTable.whereToFind}</Text>
+                        <Text style={{ color: isDarkMode ? "#86EFAC" : "#166534" }} className="text-sm leading-5">{nestedRecipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
                 )}
               </View>
             ) : (
-              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">
-                <Text className="text-red-700 text-center">{t.common.error}</Text>
+              <View className="border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
+                <Text className="text-center" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{t.common.error}</Text>
               </View>
             )}
           </ScrollView>
@@ -525,9 +525,9 @@ export default function ProjectDetailScreen() {
           </View>
 
           {/* Community Tips Section */}
-          <View className="px-6 py-6 bg-blue-50">
+          <View className="px-6 py-6" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#EFF6FF" }}>
             <View className="flex-row items-center justify-between mb-4">
-              <Text style={{ color: theme.text }} className="text-2xl font-bold">{t.communityTips.title}</Text>
+              <Text style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }} className="text-2xl font-bold">{t.communityTips.title}</Text>
               <Pressable onPress={handleAddTipPress} className="bg-blue-600 rounded-lg px-4 py-2">
                 <View className="flex-row items-center">
                   <Ionicons name="add" size={20} color="white" />
@@ -725,8 +725,8 @@ export default function ProjectDetailScreen() {
                 </View>
               </View>
             ) : (
-              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">
-                <Text className="text-red-700 text-center">{t.common.error || "Unable to calculate materials"}</Text>
+              <View className="border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
+                <Text className="text-center" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{t.common.error || "Unable to calculate materials"}</Text>
               </View>
             )}
           </ScrollView>

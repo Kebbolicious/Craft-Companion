@@ -68,12 +68,12 @@ export default function BiomeFinderScreen() {
           <Text className="text-xl font-bold text-white flex-1 ml-2">Biome Finder</Text>
         </View>
 
-        <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm mb-2 font-semibold" style={{ color: theme.text }}>Search for a biome</Text>
+        <View className="px-6 py-4 border-b-2" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7", borderColor: isDarkMode ? "#166534" : "#BBF7D0" }}>
+          <Text className="text-sm mb-2 font-semibold" style={{ color: isDarkMode ? "#BBF7D0" : "#166534" }}>Search for a biome</Text>
           <View className="flex-row">
             <TextInput
-              className="flex-1 border-2 border-green-300 rounded-lg px-4 py-3 text-base"
-              style={{ backgroundColor: theme.input, color: theme.text }}
+              className="flex-1 border-2 rounded-lg px-4 py-3 text-base"
+              style={{ backgroundColor: theme.input, color: theme.text, borderColor: isDarkMode ? "#166534" : "#86EFAC" }}
               placeholder="e.g., Jungle, Desert, Nether..."
               placeholderTextColor={theme.inputPlaceholder}
               value={searchQuery}
@@ -100,10 +100,10 @@ export default function BiomeFinderScreen() {
           )}
 
           {error && (
-            <View className="mx-6 mt-6 bg-red-100 border-2 border-red-300 rounded-lg p-4">
+            <View className="mx-6 mt-6 border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
               <View className="flex-row items-center">
                 <Ionicons name="alert-circle" size={24} color="#DC2626" />
-                <Text className="text-red-700 ml-2 flex-1">{error}</Text>
+                <Text className="ml-2 flex-1" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{error}</Text>
               </View>
             </View>
           )}
@@ -115,12 +115,12 @@ export default function BiomeFinderScreen() {
                 <Text className="text-green-100 text-center leading-6">{biomeGuide.description}</Text>
               </View>
 
-              <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg mb-6">
+              <View className="border-l-4 border-blue-400 p-4 rounded-lg mb-6" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
                 <View className="flex-row items-start">
                   <Ionicons name="map" size={20} color="#3B82F6" />
                   <View className="ml-2 flex-1">
-                    <Text className="text-base font-semibold mb-1" style={{ color: theme.text }}>How to Find</Text>
-                    <Text className="leading-6" style={{ color: theme.textSecondary }}>{biomeGuide.howToFind}</Text>
+                    <Text className="text-base font-semibold mb-1" style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}>How to Find</Text>
+                    <Text className="leading-6" style={{ color: isDarkMode ? "#93C5FD" : "#1E40AF" }}>{biomeGuide.howToFind}</Text>
                   </View>
                 </View>
               </View>

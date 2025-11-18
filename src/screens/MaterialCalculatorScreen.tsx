@@ -81,8 +81,8 @@ export default function MaterialCalculatorScreen() {
         </View>
 
         {/* Instructions */}
-        <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>
+        <View className="px-6 py-4 border-b-2" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7", borderColor: isDarkMode ? "#166534" : "#BBF7D0" }}>
+          <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#86EFAC" : "#166534" }}>
             Add materials and quantities to calculate totals for multiple builds. Perfect for planning large projects!
           </Text>
         </View>

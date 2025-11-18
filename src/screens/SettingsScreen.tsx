@@ -193,14 +193,14 @@ export default function SettingsScreen() {
             <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
               <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.userProfile}</Text>
 
-              <View className="bg-blue-50 rounded-xl border-2 border-blue-200 p-4">
+              <View className="rounded-xl border-2 p-4" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#EFF6FF", borderColor: isDarkMode ? "#1E40AF" : "#BFDBFE" }}>
                 <View className="flex-row items-center mb-2">
                   <View className="w-10 h-10 bg-blue-600 rounded-full items-center justify-center">
                     <Ionicons name="person" size={20} color="white" />
                   </View>
                   <View className="ml-3">
-                    <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.username}</Text>
-                    <Text className="text-lg font-bold text-blue-700">{username}</Text>
+                    <Text style={{ color: isDarkMode ? "#93C5FD" : "#6B7280" }} className="text-sm">{t.settings.username}</Text>
+                    <Text className="text-lg font-bold" style={{ color: isDarkMode ? "#BFDBFE" : "#1E40AF" }}>{username}</Text>
                   </View>
                 </View>
               </View>
@@ -242,11 +242,12 @@ export default function SettingsScreen() {
             {recentSearches.length > 0 && (
               <Pressable
                 onPress={handleClearSearches}
-                className="bg-red-50 border-2 border-red-200 rounded-xl p-4 flex-row items-center justify-between"
+                className="border-2 rounded-xl p-4 flex-row items-center justify-between"
+                style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}
               >
                 <View className="flex-row items-center flex-1">
                   <Ionicons name="trash-outline" size={20} color="#EF4444" />
-                  <Text className="text-red-600 font-semibold ml-3">{t.settings.clearSearches}</Text>
+                  <Text className="font-semibold ml-3" style={{ color: isDarkMode ? "#FCA5A5" : "#DC2626" }}>{t.settings.clearSearches}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="#EF4444" />
               </Pressable>

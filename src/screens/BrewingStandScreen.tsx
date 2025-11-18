@@ -221,26 +221,26 @@ export default function BrewingStandScreen() {
                 )}
 
                 {/* Description */}
-                <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text className="leading-6" style={{ color: theme.textSecondary }}>{nestedRecipe.description}</Text>
+                <View className="border-l-4 border-blue-400 p-4 rounded" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
+                  <Text className="leading-6" style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}>{nestedRecipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
                 {nestedRecipe.whereToFind && (
-                  <View className="bg-green-50 border-l-4 border-green-400 p-4 rounded mt-4">
+                  <View className="border-l-4 border-green-400 p-4 rounded mt-4" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7" }}>
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.craftingTable.whereToFind}</Text>
-                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{nestedRecipe.whereToFind}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: isDarkMode ? "#BBF7D0" : "#14532D" }}>{t.craftingTable.whereToFind}</Text>
+                        <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#86EFAC" : "#166534" }}>{nestedRecipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
                 )}
               </View>
             ) : (
-              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">
-                <Text className="text-red-700 text-center">{t.common.error}</Text>
+              <View className="border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
+                <Text className="text-center" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{t.common.error}</Text>
               </View>
             )}
           </ScrollView>
@@ -302,8 +302,8 @@ export default function BrewingStandScreen() {
 
             {/* Error Message */}
             {error && (
-              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-3 mb-4">
-                <Text className="text-red-700 text-center">{error}</Text>
+              <View className="border-2 rounded-lg p-3 mb-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
+                <Text className="text-center" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{error}</Text>
               </View>
             )}
 
@@ -346,12 +346,12 @@ export default function BrewingStandScreen() {
 
                 {/* Effects */}
                 {recipe.effects && (
-                  <View className="mb-4 bg-purple-50 border-2 border-purple-200 rounded-lg p-4">
+                  <View className="mb-4 border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#581C87" : "#F3E8FF", borderColor: isDarkMode ? "#6B21A8" : "#E9D5FF" }}>
                     <View className="flex-row items-start">
                       <Ionicons name="sparkles" size={18} color="#9333EA" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.brewingStand.effects}</Text>
-                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{recipe.effects}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: isDarkMode ? "#E9D5FF" : "#581C87" }}>{t.brewingStand.effects}</Text>
+                        <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#D8B4FE" : "#6B21A8" }}>{recipe.effects}</Text>
                       </View>
                     </View>
                   </View>
@@ -384,18 +384,18 @@ export default function BrewingStandScreen() {
                 )}
 
                 {/* Description */}
-                <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text className="leading-6" style={{ color: theme.textSecondary }}>{recipe.description}</Text>
+                <View className="border-l-4 border-blue-400 p-4 rounded" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
+                  <Text className="leading-6" style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}>{recipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
                 {recipe.whereToFind && (
-                  <View className="bg-green-50 border-l-4 border-green-400 p-4 rounded mt-4">
+                  <View className="border-l-4 border-green-400 p-4 rounded mt-4" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7" }}>
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.craftingTable.whereToFind}</Text>
-                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{recipe.whereToFind}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: isDarkMode ? "#BBF7D0" : "#14532D" }}>{t.craftingTable.whereToFind}</Text>
+                        <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#86EFAC" : "#166534" }}>{recipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
@@ -403,12 +403,12 @@ export default function BrewingStandScreen() {
 
                 {/* Brewing Time */}
                 {recipe.brewingTime && (
-                  <View className="bg-orange-50 border-l-4 border-orange-400 p-4 rounded mt-4">
+                  <View className="border-l-4 border-orange-400 p-4 rounded mt-4" style={{ backgroundColor: isDarkMode ? "#7C2D12" : "#FFEDD5" }}>
                     <View className="flex-row items-start">
                       <Ionicons name="time-outline" size={18} color="#F97316" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.brewingStand.brewingTime}</Text>
-                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{recipe.brewingTime}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: isDarkMode ? "#FED7AA" : "#7C2D12" }}>{t.brewingStand.brewingTime}</Text>
+                        <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#FDBA74" : "#9A3412" }}>{recipe.brewingTime}</Text>
                       </View>
                     </View>
                   </View>

@@ -93,10 +93,10 @@ export default function SmithingTableScreen() {
           )}
 
           {error && (
-            <View className="mx-6 mt-6 bg-red-100 border-2 border-red-300 rounded-lg p-4">
+            <View className="mx-6 mt-6 border-2 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
               <View className="flex-row items-center">
                 <Ionicons name="alert-circle" size={24} color="#DC2626" />
-                <Text className="text-red-700 ml-2 flex-1">{error}</Text>
+                <Text className="ml-2 flex-1" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{error}</Text>
               </View>
             </View>
           )}
