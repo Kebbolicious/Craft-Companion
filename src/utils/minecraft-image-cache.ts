@@ -4,8 +4,8 @@ import { generateImage } from "../api/image-generation";
 const CACHE_KEY_PREFIX = "minecraft_item_image_";
 const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
-const RATE_LIMIT_DURATION = 60 * 1000; // 1 minute cooldown after rate limit
-const MAX_REQUESTS_PER_MINUTE = 3; // Limit to 3 requests per minute
+const RATE_LIMIT_DURATION = 30 * 1000; // 30 second cooldown after rate limit
+const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
 
 interface CachedImage {
   url: string;
@@ -21,6 +21,34 @@ interface RateLimitInfo {
 // Queue for managing image generation requests
 let generationQueue: string[] = [];
 let isProcessingQueue = false;
+
+// German to English mappings for accurate image generation
+const itemNameMappings: Record<string, string> = {
+  // German to English
+  "holzbretter": "oak planks",
+  "holz": "oak log",
+  "eiche": "oak log",
+  "bruchstein": "cobblestone",
+  "bruchtstein": "cobblestone",
+  "eisenbarren": "iron ingot",
+  "goldbarren": "gold ingot",
+  "diamant": "diamond",
+  "smaragd": "emerald",
+  "kohle": "coal",
+  "glas": "glass",
+  "stock": "stick",
+  "eimer": "bucket",
+  "redstone": "redstone dust",
+  "truhe": "chest",
+  "kiste": "chest",
+  "ofen": "furnace",
+  "werkbank": "crafting table",
+  "spitzhacke": "pickaxe",
+  "schaufel": "shovel",
+  "axt": "axe",
+  "schwert": "sword",
+  "bogen": "bow",
+};
 
 /**
  * Check if we're currently rate limited
@@ -120,14 +148,19 @@ export async function generateMinecraftItemImage(itemName: string): Promise<stri
     throw new Error("RATE_LIMITED");
   }
 
-  // Generate new image if not in cache or expired
-  console.log(`[Minecraft Image Cache] Generating AI image for: ${itemName}`);
+  // Translate German to English for better AI generation
+  const normalizedName = itemName.toLowerCase().trim();
+  const englishName = itemNameMappings[normalizedName] || itemName;
 
-  const prompt = `A single ${itemName} item icon in Minecraft style. Pixelated 16x16 texture, clean and simple design, official Minecraft art style, isolated item on transparent background, top-down view, game asset quality`;
+  // Generate new image if not in cache or expired
+  console.log(`[Minecraft Image Cache] Generating AI image for: ${itemName} (${englishName})`);
+
+  // Improved prompt for more accurate Minecraft item rendering
+  const prompt = `Minecraft game item icon: ${englishName}. Exact replica of official Minecraft texture, 16x16 pixel art style, clean blocky design, vibrant colors, transparent PNG background, centered, perfect square aspect ratio, recognizable as ${englishName} from Minecraft Java Edition`;
 
   try {
     // Add small delay to avoid overwhelming the API
-    await new Promise(resolve => setTimeout(resolve, 500));
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     const imageUrl = await generateImage(prompt, {
       size: "1024x1024",
