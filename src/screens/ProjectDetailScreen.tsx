@@ -107,43 +107,6 @@ export default function ProjectDetailScreen() {
     }
   };
 
-  const calculateTotalMaterials = async (materialName: string, quantity: number, depth = 0): Promise<Record<string, number>> => {
-    // Prevent infinite recursion
-    if (depth > 5) {
-      return { [materialName]: quantity };
-    }
-
-    try {
-      const recipe = await getCraftingRecipe(materialName, minecraftEdition, language);
-
-      // If the recipe has no materials (base material), return it
-      if (!recipe.materials || recipe.materials.length === 0) {
-        return { [materialName]: quantity };
-      }
-
-      // Calculate how many times we need to craft this recipe
-      const craftingIterations = Math.ceil(quantity / (recipe.outputQuantity || 1));
-
-      // Recursively calculate materials for each sub-material
-      const totalMaterials: Record<string, number> = {};
-
-      for (const material of recipe.materials) {
-        const neededQuantity = material.quantity * craftingIterations;
-        const subMaterials = await calculateTotalMaterials(material.name, neededQuantity, depth + 1);
-
-        // Merge sub-materials into total
-        for (const [subName, subQuantity] of Object.entries(subMaterials)) {
-          totalMaterials[subName] = (totalMaterials[subName] || 0) + subQuantity;
-        }
-      }
-
-      return totalMaterials;
-    } catch (err) {
-      // If we cannot get the recipe, treat it as a base material
-      return { [materialName]: quantity };
-    }
-  };
-
   const handleMaterialCalculator = async (materialName: string, quantity: number) => {
     setCalculatorMaterialName(materialName);
     setCalculatorQuantity(quantity);
@@ -152,12 +115,29 @@ export default function ProjectDetailScreen() {
     setCalculatedMaterials([]);
 
     try {
-      const materialsMap = await calculateTotalMaterials(materialName, quantity);
-      const materialsArray = Object.entries(materialsMap)
-        .map(([name, qty]) => ({ name, quantity: qty }))
-        .sort((a, b) => b.quantity - a.quantity);
+      // Get the recipe for this material
+      const recipe = await getCraftingRecipe(materialName, minecraftEdition, language);
 
-      setCalculatedMaterials(materialsArray);
+      if (!recipe.materials || recipe.materials.length === 0) {
+        // This is a base material (cannot be crafted)
+        setCalculatedMaterials([{ name: materialName, quantity }]);
+      } else {
+        // Calculate how many times we need to craft this recipe
+        const craftingIterations = Math.ceil(quantity / (recipe.outputQuantity || 1));
+
+        // Calculate the total materials needed
+        const materialsMap: Record<string, number> = {};
+        for (const material of recipe.materials) {
+          const neededQuantity = material.quantity * craftingIterations;
+          materialsMap[material.name] = (materialsMap[material.name] || 0) + neededQuantity;
+        }
+
+        const materialsArray = Object.entries(materialsMap)
+          .map(([name, qty]) => ({ name, quantity: qty }))
+          .sort((a, b) => b.quantity - a.quantity);
+
+        setCalculatedMaterials(materialsArray);
+      }
     } catch (err) {
       console.error("Error calculating materials:", err);
       setCalculatedMaterials([]);
@@ -430,13 +410,21 @@ export default function ProjectDetailScreen() {
                       </Text>
                     </Pressable>
                     <View className="flex-row items-center ml-2">
-                      <Pressable onPress={() => handleMaterialCalculator(material.name, material.quantity)} className="mr-2 p-1">
-                        <Ionicons name="calculator" size={18} color="#2196F3" />
+                      <Pressable
+                        onPress={() => handleMaterialCalculator(material.name, material.quantity)}
+                        className="w-8 h-8 items-center justify-center"
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons name="calculator" size={20} color="#2196F3" />
                       </Pressable>
-                      <Pressable onPress={() => handleMaterialPress(material.name)} className="mr-2 p-1">
-                        <Ionicons name="search" size={16} color="#7CB342" />
+                      <Pressable
+                        onPress={() => handleMaterialPress(material.name)}
+                        className="w-8 h-8 items-center justify-center ml-1"
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <Ionicons name="search" size={20} color="#7CB342" />
                       </Pressable>
-                      <View className="bg-[#7CB342] rounded-full px-3 py-1">
+                      <View className="bg-[#7CB342] rounded-full px-3 py-1 ml-2">
                         <Text className="text-white font-semibold">{material.quantity}</Text>
                       </View>
                     </View>
