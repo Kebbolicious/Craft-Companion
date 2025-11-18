@@ -8,7 +8,6 @@ const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
 const RATE_LIMIT_DURATION = 10 * 1000; // 10 second cooldown after rate limit (reduced from 30s)
 const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
 const DELAY_BETWEEN_REQUESTS = 1500; // 1.5 seconds between each generation (reduced from 3s)
-const PRECACHE_STATUS_KEY = "minecraft_precache_status";
 
 interface CachedImage {
   url: string;
@@ -236,6 +235,34 @@ export async function generateMinecraftItemImage(itemName: string): Promise<stri
     console.error(`[Minecraft Image Cache] Error reading cache for ${itemName}:`, error);
   }
 
+  // Check if this item is already in the queue
+  const existingQueueItem = generationQueue.find(item => item.itemName.toLowerCase() === itemName.toLowerCase());
+  if (existingQueueItem) {
+    console.log(`[Queue] ${itemName} already in queue, reusing existing promise`);
+    // Return a promise that resolves/rejects with the existing queue item
+    return new Promise<string>((resolve, reject) => {
+      // Create a wrapper that waits for the original to complete
+      const checkInterval = setInterval(() => {
+        // Check if the item is still in queue
+        const stillInQueue = generationQueue.find(item => item.itemName.toLowerCase() === itemName.toLowerCase());
+        if (!stillInQueue) {
+          clearInterval(checkInterval);
+          // Item processed, check cache
+          AsyncStorage.getItem(cacheKey)
+            .then(cachedData => {
+              if (cachedData) {
+                const cached: CachedImage = JSON.parse(cachedData);
+                resolve(cached.url);
+              } else {
+                reject(new Error("Item not found in cache after processing"));
+              }
+            })
+            .catch(reject);
+        }
+      }, 500);
+    });
+  }
+
   // Add to queue and return a promise
   return new Promise<string>((resolve, reject) => {
     console.log(`[Queue] Adding ${itemName} to generation queue`);
@@ -284,13 +311,6 @@ async function isItemCached(itemName: string): Promise<boolean> {
  */
 export async function preCacheCommonItems(): Promise<void> {
   try {
-    // Check if we've already started pre-caching
-    const status = await AsyncStorage.getItem(PRECACHE_STATUS_KEY);
-    if (status === "completed") {
-      console.log("[Pre-cache] Common items already cached");
-      return;
-    }
-
     console.log("[Pre-cache] Starting background pre-cache of common Minecraft items...");
 
     // Combine English and German common items
@@ -308,28 +328,20 @@ export async function preCacheCommonItems(): Promise<void> {
     console.log(`[Pre-cache] Found ${itemsToCache.length} items to pre-cache out of ${allCommonItems.length} total`);
 
     if (itemsToCache.length === 0) {
-      await AsyncStorage.setItem(PRECACHE_STATUS_KEY, "completed");
+      console.log("[Pre-cache] All items already cached!");
       return;
     }
 
-    // Add items to queue for background generation
+    // Add items to queue for background generation (no delay - let queue handle it)
     for (const item of itemsToCache) {
-      // Check cache again (might have been added by user interaction)
-      const isCached = await isItemCached(item);
-      if (!isCached) {
-        console.log(`[Pre-cache] Queueing ${item} for background generation`);
-        generateMinecraftItemImage(item).catch((error) => {
-          console.log(`[Pre-cache] Failed to cache ${item}, will retry later:`, error.message);
-        });
-
-        // Add delay between queuing to avoid overwhelming the queue
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
+      // Don't check cache again - just add to queue
+      console.log(`[Pre-cache] Queueing ${item} for background generation`);
+      generateMinecraftItemImage(item).catch((error) => {
+        console.log(`[Pre-cache] Failed to cache ${item}, will retry on next launch:`, error.message);
+      });
     }
 
-    // Mark as completed (items are now in queue and will be processed)
-    await AsyncStorage.setItem(PRECACHE_STATUS_KEY, "completed");
-    console.log("[Pre-cache] All common items queued for background generation");
+    console.log(`[Pre-cache] Queued ${itemsToCache.length} items for background generation`);
   } catch (error) {
     console.error("[Pre-cache] Error during pre-caching:", error);
   }
