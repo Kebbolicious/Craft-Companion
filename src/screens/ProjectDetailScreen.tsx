@@ -16,7 +16,7 @@ import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
 import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
-import { getMinecraftItemImageSmart } from "../utils/minecraft-images";
+import MinecraftItemImage from "../components/MinecraftItemImage";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ProjectDetailRouteProp = RouteProp<RootStackParamList, "ProjectDetail">;
@@ -494,12 +494,11 @@ export default function ProjectDetailScreen() {
                       >
                         {isChecked && <Ionicons name="checkmark" size={16} color="white" />}
                       </Pressable>
-                      <Image
-                        source={{ uri: getMinecraftItemImageSmart(material.name) }}
-                        className="w-8 h-8 mr-2"
-                        resizeMode="contain"
+                      <MinecraftItemImage
+                        itemName={material.name}
+                        size={32}
                       />
-                      <Text style={{ color: isChecked ? theme.textMuted : theme.text }} className={`text-base flex-1 ${isChecked ? "line-through" : ""}`}>
+                      <Text style={{ color: isChecked ? theme.textMuted : theme.text }} className={`text-base flex-1 ml-2 ${isChecked ? "line-through" : ""}`}>
                         {material.name}
                       </Text>
                     </View>

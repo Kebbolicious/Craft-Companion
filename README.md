@@ -167,7 +167,8 @@ src/
 │   ├── minecraft-service.ts      # Minecraft-specific AI functions
 │   ├── openai.ts                 # OpenAI client
 │   └── grok.ts                   # Grok client
-├── components/                   # Reusable components
+├── components/
+│   └── MinecraftItemImage.tsx    # Smart Minecraft item image with fallback
 ├── hooks/
 │   └── useTranslation.ts         # i18n translation hook
 ├── i18n/

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Modal, Image } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -13,7 +13,7 @@ import { CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
 import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
-import { getMinecraftItemImageSmart } from "../utils/minecraft-images";
+import MinecraftItemImage from "../components/MinecraftItemImage";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -105,13 +105,9 @@ export default function CraftingTableScreen() {
                 >
                   {cell && cell !== "null" && (
                     <View className="items-center justify-center w-full h-full">
-                      <Image
-                        source={{ uri: getMinecraftItemImageSmart(cell) }}
-                        style={{ width: imageSize, height: imageSize }}
-                        resizeMode="contain"
-                        onError={(error) => {
-                          console.error(`Failed to load image for: ${cell}`, error.nativeEvent.error);
-                        }}
+                      <MinecraftItemImage
+                        itemName={cell}
+                        size={imageSize}
                       />
                       <Text
                         className={`${textSize} text-center mt-1`}
@@ -174,12 +170,11 @@ export default function CraftingTableScreen() {
                           style={index < nestedRecipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
-                            <Image
-                              source={{ uri: getMinecraftItemImageSmart(material.name) }}
-                              className="w-8 h-8 mr-2"
-                              resizeMode="contain"
+                            <MinecraftItemImage
+                              itemName={material.name}
+                              size={32}
                             />
-                            <Text className="text-base ml-1" style={{ color: theme.text }}>{material.name}</Text>
+                            <Text className="text-base ml-3" style={{ color: theme.text }}>{material.name}</Text>
                             <Ionicons name="search" size={14} color="#7CB342" style={{ marginLeft: 6 }} />
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
@@ -329,12 +324,11 @@ export default function CraftingTableScreen() {
                           style={index < recipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
-                            <Image
-                              source={{ uri: getMinecraftItemImageSmart(material.name) }}
-                              className="w-8 h-8 mr-2"
-                              resizeMode="contain"
+                            <MinecraftItemImage
+                              itemName={material.name}
+                              size={32}
                             />
-                            <Text className="text-base ml-1" style={{ color: theme.text }}>{material.name}</Text>
+                            <Text className="text-base ml-3" style={{ color: theme.text }}>{material.name}</Text>
                             <Ionicons name="search" size={14} color="#7CB342" style={{ marginLeft: 6 }} />
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
