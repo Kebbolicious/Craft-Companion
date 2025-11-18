@@ -1,0 +1,47 @@
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { Project } from "../types/minecraft";
+
+// Import screens
+import HomeScreen from "../screens/HomeScreen";
+import OnboardingScreen from "../screens/OnboardingScreen";
+import ProjectDetailScreen from "../screens/ProjectDetailScreen";
+import CraftingTableScreen from "../screens/CraftingTableScreen";
+import SavedProjectsScreen from "../screens/SavedProjectsScreen";
+import SettingsScreen from "../screens/SettingsScreen";
+
+export type RootStackParamList = {
+  Home: undefined;
+  Onboarding: undefined;
+  ProjectDetail: { project: Project };
+  CraftingTable: undefined;
+  SavedProjects: undefined;
+  Settings: undefined;
+};
+
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+export default function RootNavigator() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: "slide_from_right",
+      }}
+    >
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} />
+      <Stack.Screen name="CraftingTable" component={CraftingTableScreen} />
+      <Stack.Screen name="SavedProjects" component={SavedProjectsScreen} />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{
+          presentation: "modal",
+          animation: "slide_from_bottom",
+        }}
+      />
+    </Stack.Navigator>
+  );
+}

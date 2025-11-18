@@ -1,0 +1,147 @@
+# Craft Companion
+
+Your ultimate building guide for every Minecraft adventure!
+
+## Overview
+
+Craft Companion is a mobile app built with React Native and Expo that helps Minecraft players build amazing projects. Whether you're building farms, houses, or complex redstone contraptions, Craft Companion uses AI to generate detailed build guides tailored to your skill level and Minecraft edition.
+
+## Features
+
+### 🎮 Edition-Specific Content
+- Choose between Java Edition or Bedrock Edition
+- All build guides and recipes are tailored to your selected edition
+- Switch editions anytime in Settings
+
+### 🏗️ AI-Powered Build Guides
+- Search for any project (e.g., "iron farm", "modern house", "redstone door")
+- Select difficulty level: Easy, Medium, or Hard
+- Get detailed step-by-step instructions
+- View complete materials list with quantities
+- See helpful tips for each build step
+
+### 📚 Crafting Table
+- Look up crafting recipes for any Minecraft item
+- Visual crafting grid showing item placement
+- Complete materials list
+- Edition-specific recipes
+
+### 💾 Save & Share
+- Save your favorite projects for quick access
+- Share build guides with friends
+- View all saved projects in one place
+
+### ⚙️ Settings
+- Switch between Java and Bedrock editions
+- View app statistics (saved projects, searches)
+- Clear recent search history
+- Learn about the app
+
+## Tech Stack
+
+- **Framework**: React Native 0.76.7 with Expo SDK 53
+- **Navigation**: React Navigation (Native Stack, Bottom Tabs)
+- **State Management**: Zustand with AsyncStorage persistence
+- **Styling**: NativeWind (TailwindCSS for React Native)
+- **AI Integration**: OpenAI GPT-4o for generating build guides
+- **Icons**: @expo/vector-icons (Ionicons)
+
+## Project Structure
+
+```
+src/
+├── api/
+│   ├── chat-service.ts          # OpenAI/Grok API integration
+│   ├── minecraft-service.ts      # Minecraft-specific AI functions
+│   ├── openai.ts                 # OpenAI client
+│   └── grok.ts                   # Grok client
+├── components/                   # Reusable components (future)
+├── navigation/
+│   └── RootNavigator.tsx         # Main navigation stack
+├── screens/
+│   ├── OnboardingScreen.tsx      # Edition selection splash screen
+│   ├── HomeScreen.tsx            # Main search screen
+│   ├── ProjectDetailScreen.tsx   # Build guide details
+│   ├── CraftingTableScreen.tsx   # Recipe lookup
+│   ├── SavedProjectsScreen.tsx   # Saved builds library
+│   └── SettingsScreen.tsx        # App settings
+├── state/
+│   ├── appStore.ts               # App-level state (edition, onboarding)
+│   └── projectsStore.ts          # Projects state (saved, searches)
+├── types/
+│   ├── ai.ts                     # AI service types
+│   └── minecraft.ts              # Minecraft-specific types
+└── utils/
+    └── cn.ts                     # TailwindCSS class merger
+```
+
+## Key Features Explained
+
+### AI Build Generation
+The app uses OpenAI's GPT-4o model to generate detailed, edition-specific build guides. The AI considers:
+- Project type (farm, house, redstone, etc.)
+- Difficulty level (easy, medium, hard)
+- Minecraft edition (Java vs Bedrock differences)
+- Practical buildability and accuracy
+
+### State Management
+- **App Store**: Manages global app state (Minecraft edition, onboarding status)
+- **Projects Store**: Manages project-related data (saved projects, recent searches)
+- Both stores persist to AsyncStorage for data retention between sessions
+
+### Difficulty Levels
+- **Easy**: Simple, beginner-friendly builds that are quick to construct
+- **Medium**: Balanced designs with moderate complexity
+- **Hard**: Advanced builds with high efficiency and complex mechanics
+
+### Edition Differences
+The app respects the differences between Java and Bedrock editions:
+- Block availability
+- Redstone mechanics
+- Mob behavior differences
+- Crafting recipe variations
+
+## Design Philosophy
+
+The app follows a Minecraft-inspired design with:
+- **Green (#7CB342)**: Primary brand color (grass block inspired)
+- **Brown (#8B4513)**: Secondary color (wood/dirt inspired)
+- **Clean, blocky UI**: Inspired by Minecraft's aesthetic without copyright infringement
+- **Intuitive navigation**: Easy to use for non-technical players
+- **Clear hierarchy**: Important information is always visible
+
+## Future Enhancements
+
+Potential features for future versions:
+- Image attachments for build steps
+- Community sharing of builds
+- Build progress tracking
+- Favorite materials quick reference
+- Video tutorial integration
+- Multiplayer build coordination
+- Custom texture pack support
+
+## Development Notes
+
+### Important Conventions
+- Always use double quotes for strings (not single quotes/apostrophes)
+- Use Zustand selectors for individual state slices to prevent re-renders
+- Use NativeWind className for styling (except for special components)
+- All screens handle their own navigation
+- Error states are user-friendly and displayed in the UI
+
+### Environment Variables
+The app requires an OpenAI API key configured as:
+```
+EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY
+```
+
+## Credits
+
+Built with React Native, Expo, and OpenAI.
+This is an unofficial app and is not affiliated with Mojang or Microsoft.
+
+---
+
+**Version**: 1.0.0
+**Last Updated**: 2025
