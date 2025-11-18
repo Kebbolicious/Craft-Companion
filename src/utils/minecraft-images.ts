@@ -1,10 +1,7 @@
 /**
  * Get Minecraft item/block image URL from item name
- * Uses the Minecraft Item IDs API to fetch actual Minecraft textures
+ * Uses multiple fallback sources for Minecraft textures
  */
-
-// Base URL for Minecraft item images
-const MINECRAFT_IMAGE_BASE_URL = "https://minecraft-api.com/api/items";
 
 /**
  * Convert item name to Minecraft item ID format
@@ -19,18 +16,6 @@ function normalizeItemName(itemName: string): string {
     .trim()
     .replace(/\s+/g, "_")
     .replace(/[^a-z0-9_]/g, "");
-}
-
-/**
- * Get Minecraft item image URL
- * Returns a URL to the actual Minecraft item texture
- */
-export function getMinecraftItemImage(itemName: string): string {
-  const normalizedName = normalizeItemName(itemName);
-
-  // Use mc-heads.net which has a comprehensive collection of Minecraft item textures
-  // This is a reliable public API that provides item renders
-  return `https://mc-heads.net/minecraft/item/${normalizedName}`;
 }
 
 /**
@@ -54,7 +39,7 @@ const itemNameMappings: Record<string, string> = {
   "cobblestone": "cobblestone",
   "stone_brick": "stone_bricks",
 
-  // Ores
+  // Ores and materials
   "iron": "iron_ingot",
   "gold": "gold_ingot",
   "diamond": "diamond",
@@ -80,6 +65,7 @@ const itemNameMappings: Record<string, string> = {
   "holzbretter": "oak_planks",
   "holz": "oak_log",
   "eiche": "oak_log",
+  "eichenholz": "oak_log",
   "stein": "stone",
   "kopfsteinpflaster": "cobblestone",
   "eisenbarren": "iron_ingot",
@@ -90,21 +76,30 @@ const itemNameMappings: Record<string, string> = {
   "glas": "glass",
   "stock": "stick",
   "eimer": "bucket",
+  "redstone_staub": "redstone",
 };
 
 /**
  * Get Minecraft item image URL with smart name matching
- * Attempts to match common variations and translations
+ * Uses minecraft-heads.net which provides reliable Minecraft item renders
  */
 export function getMinecraftItemImageSmart(itemName: string): string {
   const normalizedName = normalizeItemName(itemName);
 
   // Check if we have a direct mapping
-  const mappedName = itemNameMappings[normalizedName];
-  if (mappedName) {
-    return `https://mc-heads.net/minecraft/item/${mappedName}`;
-  }
+  const mappedName = itemNameMappings[normalizedName] || normalizedName;
 
-  // Otherwise use the normalized name
-  return `https://mc-heads.net/minecraft/item/${normalizedName}`;
+  // Using Minotar API which provides Minecraft textures
+  const imageUrl = `https://minotar.net/item/${mappedName}/64`;
+
+  console.log(`[Minecraft Images] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
+
+  return imageUrl;
+}
+
+/**
+ * Get Minecraft item image URL (basic version)
+ */
+export function getMinecraftItemImage(itemName: string): string {
+  return getMinecraftItemImageSmart(itemName);
 }

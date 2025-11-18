@@ -109,6 +109,9 @@ export default function CraftingTableScreen() {
                         source={{ uri: getMinecraftItemImageSmart(cell) }}
                         style={{ width: imageSize, height: imageSize }}
                         resizeMode="contain"
+                        onError={(error) => {
+                          console.error(`Failed to load image for: ${cell}`, error.nativeEvent.error);
+                        }}
                       />
                       <Text
                         className={`${textSize} text-center mt-1`}
