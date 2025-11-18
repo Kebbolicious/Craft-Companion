@@ -146,6 +146,7 @@ export interface BuildTimer {
   duration: number; // in seconds
   startTime: number;
   completed: boolean;
+  notificationId?: string; // ID of scheduled notification
 }
 
 // Quick Reference Card Types

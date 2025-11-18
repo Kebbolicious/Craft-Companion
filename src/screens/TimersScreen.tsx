@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, Dimensions, Modal, TextInput } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { View, Text, ScrollView, Pressable, Dimensions, Modal, TextInput, Alert, Animated } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -10,6 +10,8 @@ import { useUserStore } from "../state/userStore";
 import { BuildTimer } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { scheduleTimerNotification } from "../utils/notifications";
+import * as Notifications from "expo-notifications";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -30,10 +32,57 @@ export default function TimersScreen() {
   const [newTimerDesc, setNewTimerDesc] = useState("");
   const [newTimerMinutes, setNewTimerMinutes] = useState("30");
 
-  const handleAddTimer = () => {
+  // In-app notification state
+  const [showInAppNotification, setShowInAppNotification] = useState(false);
+  const [notificationTitle, setNotificationTitle] = useState("");
+  const notificationAnim = useRef(new Animated.Value(-100)).current;
+
+  // Listen for foreground notifications
+  useEffect(() => {
+    const subscription = Notifications.addNotificationReceivedListener((notification) => {
+      const timerTitle = notification.request.content.body?.replace(" is done!", "") || "Timer";
+      setNotificationTitle(timerTitle);
+      setShowInAppNotification(true);
+
+      // Animate in
+      Animated.spring(notificationAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 50,
+        friction: 7,
+      }).start();
+
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        hideInAppNotification();
+      }, 5000);
+    });
+
+    return () => subscription.remove();
+  }, []);
+
+  const hideInAppNotification = () => {
+    Animated.timing(notificationAnim, {
+      toValue: -100,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(() => {
+      setShowInAppNotification(false);
+    });
+  };
+
+  const handleAddTimer = async () => {
     if (!newTimerTitle.trim()) return;
 
     const duration = parseInt(newTimerMinutes) * 60 || 1800;
+
+    // Schedule notification
+    const notificationId = await scheduleTimerNotification(
+      `timer-${Date.now()}`,
+      newTimerTitle.trim(),
+      duration
+    );
+
     const newTimer: BuildTimer = {
       id: `timer-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       title: newTimerTitle.trim(),
@@ -41,6 +90,7 @@ export default function TimersScreen() {
       duration,
       startTime: Date.now(),
       completed: false,
+      notificationId: notificationId || undefined,
     };
 
     addTimer(newTimer);
@@ -227,6 +277,43 @@ export default function TimersScreen() {
           </View>
         </SafeAreaView>
       </Modal>
+
+      {/* In-App Notification Banner */}
+      {showInAppNotification && (
+        <Animated.View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            transform: [{ translateY: notificationAnim }],
+            zIndex: 9999,
+          }}
+        >
+          <SafeAreaView edges={["top"]}>
+            <Pressable onPress={hideInAppNotification}>
+              <View className="mx-4 mt-2 rounded-xl p-4 border-2 border-green-400" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7" }}>
+                <View className="flex-row items-center">
+                  <View className="w-10 h-10 bg-green-500 rounded-full items-center justify-center mr-3">
+                    <Ionicons name="checkmark-circle" size={24} color="white" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-base font-bold mb-1" style={{ color: isDarkMode ? "#BBF7D0" : "#14532D" }}>
+                      {t.timers.expired}
+                    </Text>
+                    <Text className="text-sm" style={{ color: isDarkMode ? "#86EFAC" : "#166534" }}>
+                      {notificationTitle}
+                    </Text>
+                  </View>
+                  <Pressable onPress={hideInAppNotification} className="p-2">
+                    <Ionicons name="close" size={20} color={isDarkMode ? "#BBF7D0" : "#14532D"} />
+                  </Pressable>
+                </View>
+              </View>
+            </Pressable>
+          </SafeAreaView>
+        </Animated.View>
+      )}
     </View>
   );
 }
