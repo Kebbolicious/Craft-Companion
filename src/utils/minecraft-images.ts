@@ -80,6 +80,7 @@ const itemNameMappings: Record<string, string> = {
   "eimer": "bucket",
   "redstone_staub": "redstone",
   "truhe": "chest",
+  "kiste": "chest",
   "ofen": "furnace",
   "werkbank": "crafting_table",
   "spitzhacke": "pickaxe",

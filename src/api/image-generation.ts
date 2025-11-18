@@ -46,7 +46,14 @@ export async function generateImage(
 
     if (!response.ok) {
       const errorData = await response.json();
-      console.error("[AssetGenerationService] Error response:", errorData);
+
+      // Only log rate limit errors as info, not errors (this is expected behavior)
+      if (response.status === 429) {
+        console.log("[AssetGenerationService] Rate limit hit, will retry later");
+      } else {
+        console.error("[AssetGenerationService] Error response:", errorData);
+      }
+
       throw new Error(`Image generation API error: ${response.status} ${JSON.stringify(errorData)}`);
     }
 
@@ -61,7 +68,12 @@ export async function generateImage(
       throw new Error("Invalid response format from API");
     }
   } catch (error) {
-    console.error("Image Generation Error:", error);
+    // Don't log rate limit errors as errors (they're handled gracefully)
+    if (error instanceof Error && error.message.includes("429")) {
+      // Silent - rate limit is expected and handled
+    } else {
+      console.error("Image Generation Error:", error);
+    }
     throw error;
   }
 }
