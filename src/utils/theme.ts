@@ -9,9 +9,9 @@ export const getThemeColors = (isDarkMode: boolean) => ({
   cardBorder: isDarkMode ? "#4B5563" : "#E5E7EB",
 
   // Text colors
-  text: isDarkMode ? "#F9FAFB" : "#1F2937",
-  textSecondary: isDarkMode ? "#D1D5DB" : "#6B7280",
-  textMuted: isDarkMode ? "#9CA3AF" : "#9CA3AF",
+  text: isDarkMode ? "#FFFFFF" : "#1F2937",
+  textSecondary: isDarkMode ? "#E5E7EB" : "#6B7280",
+  textMuted: isDarkMode ? "#D1D5DB" : "#9CA3AF",
 
   // Primary colors (keep these consistent)
   primary: "#7CB342",

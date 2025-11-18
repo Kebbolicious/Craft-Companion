@@ -6,8 +6,10 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useTimerStore } from "../state/timerStore";
+import { useUserStore } from "../state/userStore";
 import { BuildTimer } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -20,6 +22,8 @@ export default function TimersScreen() {
   const addTimer = useTimerStore((s) => s.addTimer);
   const completeTimer = useTimerStore((s) => s.completeTimer);
   const deleteTimer = useTimerStore((s) => s.deleteTimer);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
   const [newTimerTitle, setNewTimerTitle] = useState("");
@@ -58,7 +62,7 @@ export default function TimersScreen() {
   const completedTimers = timers.filter((t) => t.completed);
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
           <Pressable onPress={() => navigation.goBack()} className="p-2">
@@ -77,8 +81,8 @@ export default function TimersScreen() {
                 <View className="w-24 h-24 bg-blue-100 rounded-full items-center justify-center mb-4">
                   <Ionicons name="timer" size={48} color="#2563EB" />
                 </View>
-                <Text className="text-xl font-semibold text-gray-800 mb-2 text-center">No Timers Yet</Text>
-                <Text className="text-gray-600 text-center leading-6 mb-6">
+                <Text className="text-xl font-semibold mb-2 text-center" style={{ color: theme.text }}>No Timers Yet</Text>
+                <Text className="text-center leading-6 mb-6" style={{ color: theme.textSecondary }}>
                   Set timers for farms, crops, or any time-based Minecraft activities.
                 </Text>
                 <Pressable onPress={() => setIsAddModalVisible(true)} className="bg-blue-600 rounded-lg px-6 py-3">
@@ -93,14 +97,15 @@ export default function TimersScreen() {
             <View className="px-6 pt-6">
               {activeTimers.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-4">Active Timers</Text>
+                  <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Active Timers</Text>
                   {activeTimers.map((timer) => {
                     const { minutes, seconds, isExpired } = getTimeRemaining(timer);
                     return (
                       <View
                         key={timer.id}
-                        className="bg-white rounded-xl border-2 border-blue-200 p-4 mb-3"
+                        className="rounded-xl border-2 border-blue-200 p-4 mb-3"
                         style={{
+                          backgroundColor: theme.card,
                           shadowColor: "#000",
                           shadowOffset: { width: 0, height: 1 },
                           shadowOpacity: 0.1,
@@ -108,9 +113,9 @@ export default function TimersScreen() {
                           elevation: 2,
                         }}
                       >
-                        <Text className="text-xl font-bold text-gray-800 mb-1">{timer.title}</Text>
+                        <Text className="text-xl font-bold mb-1" style={{ color: theme.text }}>{timer.title}</Text>
                         {timer.description ? (
-                          <Text className="text-sm text-gray-600 mb-3">{timer.description}</Text>
+                          <Text className="text-sm mb-3" style={{ color: theme.textSecondary }}>{timer.description}</Text>
                         ) : null}
 
                         <View
@@ -143,15 +148,16 @@ export default function TimersScreen() {
 
               {completedTimers.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-4">Completed</Text>
+                  <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Completed</Text>
                   {completedTimers.map((timer) => (
                     <View
                       key={timer.id}
-                      className="bg-gray-100 rounded-xl border-2 border-gray-200 p-4 mb-3"
+                      className="rounded-xl border-2 p-4 mb-3"
+                      style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }}
                     >
                       <View className="flex-row items-center justify-between">
                         <View className="flex-1">
-                          <Text className="text-lg font-bold text-gray-600 line-through">{timer.title}</Text>
+                          <Text className="text-lg font-bold line-through" style={{ color: theme.textSecondary }}>{timer.title}</Text>
                         </View>
                         <Pressable onPress={() => deleteTimer(timer.id)} className="p-2">
                           <Ionicons name="trash-outline" size={20} color="#DC2626" />
@@ -169,7 +175,7 @@ export default function TimersScreen() {
       </SafeAreaView>
 
       <Modal visible={isAddModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsAddModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
             <Text className="text-xl font-bold text-white flex-1">New Timer</Text>
             <Pressable onPress={() => setIsAddModalVisible(false)} className="p-2">
@@ -178,31 +184,34 @@ export default function TimersScreen() {
           </View>
 
           <View className="px-6 pt-6">
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Timer Name</Text>
+            <Text className="text-sm font-semibold mb-2" style={{ color: theme.textSecondary }}>Timer Name</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-4"
+              className="border-2 rounded-lg px-4 py-3 text-base mb-4"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="e.g., Iron Farm, Wheat Growth..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newTimerTitle}
               onChangeText={setNewTimerTitle}
               autoFocus
             />
 
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Description (Optional)</Text>
+            <Text className="text-sm font-semibold mb-2" style={{ color: theme.textSecondary }}>Description (Optional)</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-4"
+              className="border-2 rounded-lg px-4 py-3 text-base mb-4"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="Add details..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newTimerDesc}
               onChangeText={setNewTimerDesc}
               multiline
             />
 
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Duration (Minutes)</Text>
+            <Text className="text-sm font-semibold mb-2" style={{ color: theme.textSecondary }}>Duration (Minutes)</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-6"
+              className="border-2 rounded-lg px-4 py-3 text-base mb-6"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="30"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newTimerMinutes}
               onChangeText={setNewTimerMinutes}
               keyboardType="number-pad"

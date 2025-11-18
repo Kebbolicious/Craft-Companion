@@ -9,7 +9,9 @@ import { getBiomeGuide } from "../api/minecraft-service";
 import { BiomeGuide } from "../types/minecraft";
 import { useAppStore } from "../state/appStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useUserStore } from "../state/userStore";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -18,6 +20,8 @@ export default function BiomeFinderScreen() {
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const language = useLanguageStore((s) => s.language);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [biomeGuide, setBiomeGuide] = useState<BiomeGuide | null>(null);
@@ -46,13 +50,13 @@ export default function BiomeFinderScreen() {
     return items.map((item, index) => (
       <View key={index} className="flex-row items-center py-2">
         <Ionicons name={icon as any} size={16} color={color} />
-        <Text className="text-base text-gray-700 ml-2">{item}</Text>
+        <Text className="text-base ml-2" style={{ color: theme.textSecondary }}>{item}</Text>
       </View>
     ));
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="flex-row items-center justify-between px-4 py-3 bg-green-600 border-b-4 border-green-800">
           <Pressable onPress={() => navigation.goBack()} className="p-2">
@@ -62,12 +66,13 @@ export default function BiomeFinderScreen() {
         </View>
 
         <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm text-gray-800 mb-2 font-semibold">Search for a biome</Text>
+          <Text className="text-sm mb-2 font-semibold" style={{ color: theme.text }}>Search for a biome</Text>
           <View className="flex-row">
             <TextInput
-              className="flex-1 bg-white border-2 border-green-300 rounded-lg px-4 py-3 text-base text-gray-800"
+              className="flex-1 border-2 border-green-300 rounded-lg px-4 py-3 text-base"
+              style={{ backgroundColor: theme.input, color: theme.text }}
               placeholder="e.g., Jungle, Desert, Nether..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
@@ -87,7 +92,7 @@ export default function BiomeFinderScreen() {
           {isLoading && (
             <View className="py-12 items-center">
               <ActivityIndicator size="large" color="#059669" />
-              <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+              <Text className="mt-4" style={{ color: theme.textSecondary }}>{t.common.loading}</Text>
             </View>
           )}
 
@@ -111,16 +116,16 @@ export default function BiomeFinderScreen() {
                 <View className="flex-row items-start">
                   <Ionicons name="map" size={20} color="#3B82F6" />
                   <View className="ml-2 flex-1">
-                    <Text className="text-base font-semibold text-gray-800 mb-1">How to Find</Text>
-                    <Text className="text-gray-700 leading-6">{biomeGuide.howToFind}</Text>
+                    <Text className="text-base font-semibold mb-1" style={{ color: theme.text }}>How to Find</Text>
+                    <Text className="leading-6" style={{ color: theme.textSecondary }}>{biomeGuide.howToFind}</Text>
                   </View>
                 </View>
               </View>
 
               {biomeGuide.resources.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-3">Unique Resources</Text>
-                  <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
+                  <Text className="text-2xl font-bold mb-3" style={{ color: theme.text }}>Unique Resources</Text>
+                  <View className="rounded-xl border-2 p-4" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                     {renderList(biomeGuide.resources, "cube", "#7CB342")}
                   </View>
                 </View>
@@ -128,8 +133,8 @@ export default function BiomeFinderScreen() {
 
               {biomeGuide.structures.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-3">Structures</Text>
-                  <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
+                  <Text className="text-2xl font-bold mb-3" style={{ color: theme.text }}>Structures</Text>
+                  <View className="rounded-xl border-2 p-4" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                     {renderList(biomeGuide.structures, "home", "#8B4513")}
                   </View>
                 </View>
@@ -137,8 +142,8 @@ export default function BiomeFinderScreen() {
 
               {biomeGuide.mobs.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-3">Mobs</Text>
-                  <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
+                  <Text className="text-2xl font-bold mb-3" style={{ color: theme.text }}>Mobs</Text>
+                  <View className="rounded-xl border-2 p-4" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                     {renderList(biomeGuide.mobs, "paw", "#F59E0B")}
                   </View>
                 </View>
@@ -152,8 +157,8 @@ export default function BiomeFinderScreen() {
                 <View className="w-24 h-24 bg-green-100 rounded-full items-center justify-center mb-4">
                   <Ionicons name="globe" size={48} color="#059669" />
                 </View>
-                <Text className="text-xl font-semibold text-gray-800 mb-2 text-center">Explore Biomes</Text>
-                <Text className="text-gray-600 text-center leading-6">
+                <Text className="text-xl font-semibold mb-2 text-center" style={{ color: theme.text }}>Explore Biomes</Text>
+                <Text className="text-center leading-6" style={{ color: theme.textSecondary }}>
                   Search for any biome to learn about its resources, structures, mobs, and how to find it.
                 </Text>
               </View>

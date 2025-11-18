@@ -5,6 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
+import { useUserStore } from "../state/userStore";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -58,6 +60,8 @@ const quickRefData = [
 
 export default function QuickReferenceScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const getIcon = (type: string) => {
     switch (type) {
@@ -73,7 +77,7 @@ export default function QuickReferenceScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
           <Pressable onPress={() => navigation.goBack()} className="p-2">
@@ -83,7 +87,7 @@ export default function QuickReferenceScreen() {
         </View>
 
         <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm text-gray-700 leading-5">
+          <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>
             Quick reference cards for potions, enchantments, and block properties.
           </Text>
         </View>
@@ -122,7 +126,7 @@ export default function QuickReferenceScreen() {
 
           <View className="px-6 py-6">
             <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
-              <Text className="text-sm text-gray-700 leading-6">
+              <Text className="text-sm leading-6" style={{ color: theme.textSecondary }}>
                 <Text className="font-semibold">Tip:</Text> Use the Crafting Table, Brewing Stand, and Enchantment Table for detailed recipes and information!
               </Text>
             </View>

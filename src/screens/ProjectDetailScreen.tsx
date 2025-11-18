@@ -456,12 +456,11 @@ export default function ProjectDetailScreen() {
                     }}
                     className="rounded-xl border-2 overflow-hidden"
                   >
-                    <View className={`flex-row items-center justify-between p-4 ${isCompleted ? "bg-gray-400" : "bg-[#8B4513]"}`}>
+                    <View className="flex-row items-center justify-between p-4" style={{ backgroundColor: isCompleted ? "#9CA3AF" : "#8B4513" }}>
                       <Pressable
                         onPress={() => toggleStepProgress(project.id, step.id)}
-                        className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
-                          isCompleted ? "bg-white border-white" : "bg-[#8B4513] border-white"
-                        }`}
+                        className="w-6 h-6 rounded-full border-2 items-center justify-center mr-3"
+                        style={{ backgroundColor: isCompleted ? "white" : "#8B4513", borderColor: "white" }}
                       >
                         {isCompleted && <Ionicons name="checkmark" size={16} color="#7CB342" />}
                       </Pressable>
@@ -469,7 +468,7 @@ export default function ProjectDetailScreen() {
                         <View className="w-8 h-8 rounded-full bg-white items-center justify-center mr-3">
                           <Text className="font-bold text-[#8B4513]">{step.stepNumber}</Text>
                         </View>
-                        <Text className={`text-lg font-semibold flex-1 ${isCompleted ? "text-gray-200 line-through" : "text-white"}`}>
+                        <Text className={`text-lg font-semibold flex-1 ${isCompleted ? "line-through" : ""}`} style={{ color: isCompleted ? "#E5E7EB" : "white" }}>
                           {step.title}
                         </Text>
                       </View>
@@ -479,10 +478,10 @@ export default function ProjectDetailScreen() {
                       <View className="p-4">
                         <Text style={{ color: theme.textSecondary }} className="text-base leading-6 mb-3">{step.description}</Text>
                         {step.tip && (
-                          <View className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded">
+                          <View className="border-l-4 border-yellow-400 p-3 rounded" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8" }}>
                             <View className="flex-row items-start">
                               <Ionicons name="bulb-outline" size={18} color="#F59E0B" />
-                              <Text style={{ color: theme.textSecondary }} className="text-sm ml-2 flex-1">
+                              <Text className="text-sm ml-2 flex-1" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>
                                 <Text className="font-semibold">{t.projectDetail.tip}: </Text>
                                 {step.tip}
                               </Text>

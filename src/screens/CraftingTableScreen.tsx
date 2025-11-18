@@ -7,9 +7,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useUserStore } from "../state/userStore";
 import { getCraftingRecipe } from "../api/minecraft-service";
 import { CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -18,6 +20,8 @@ export default function CraftingTableScreen() {
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const language = useLanguageStore((s) => s.language);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -84,17 +88,18 @@ export default function CraftingTableScreen() {
 
     return (
       <View className="items-center mb-6">
-        {!isMini && <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.craftingPattern}</Text>}
-        <View className="bg-gray-200 p-4 rounded-xl border-4 border-gray-300">
+        {!isMini && <Text className="text-lg font-semibold mb-3" style={{ color: theme.text }}>{t.craftingTable.craftingPattern}</Text>}
+        <View className="p-4 rounded-xl border-4" style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }}>
           {currentRecipe.pattern.map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row">
               {row.map((cell, cellIndex) => (
                 <View
                   key={`${rowIndex}-${cellIndex}`}
-                  className={`${cellSize} border-2 border-gray-400 bg-white items-center justify-center m-1`}
+                  className={`${cellSize} border-2 items-center justify-center m-1`}
+                  style={{ backgroundColor: theme.card, borderColor: theme.border }}
                 >
                   {cell && cell !== "null" && (
-                    <Text className={`${textSize} text-center text-gray-700`} numberOfLines={2}>
+                    <Text className={`${textSize} text-center`} numberOfLines={2} style={{ color: theme.textSecondary }}>
                       {cell}
                     </Text>
                   )}
@@ -116,7 +121,7 @@ export default function CraftingTableScreen() {
   const renderNestedRecipeModal = () => {
     return (
       <Modal visible={isNestedModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsNestedModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
           {/* Modal Header */}
           <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
             <Text className="text-xl font-bold text-white flex-1">{t.craftingTable.recipeDetails}</Text>
@@ -129,28 +134,29 @@ export default function CraftingTableScreen() {
             {isLoadingNested ? (
               <View className="py-12 items-center">
                 <ActivityIndicator size="large" color="#7CB342" />
-                <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+                <Text className="mt-4" style={{ color: theme.textSecondary }}>{t.common.loading}</Text>
               </View>
             ) : nestedRecipe ? (
-              <View className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
-                <Text className="text-2xl font-bold text-gray-800 mb-4 text-center">{nestedRecipe.name}</Text>
+              <View className="rounded-xl border-2 p-6 mb-6" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
+                <Text className="text-2xl font-bold mb-4 text-center" style={{ color: theme.text }}>{nestedRecipe.name}</Text>
 
                 {renderCraftingGrid(nestedRecipe, true)}
 
                 {/* Materials */}
                 {nestedRecipe.materials.length > 0 && (
                   <View className="mb-4">
-                    <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.materialsNeeded}</Text>
-                    <View className="bg-gray-50 rounded-lg p-4">
+                    <Text className="text-lg font-semibold mb-3" style={{ color: theme.text }}>{t.craftingTable.materialsNeeded}</Text>
+                    <View className="rounded-lg p-4" style={{ backgroundColor: theme.backgroundSecondary }}>
                       {nestedRecipe.materials.map((material, index) => (
                         <Pressable
                           key={material.id}
                           onPress={() => handleMaterialPress(material.name)}
-                          className={`flex-row items-center justify-between py-2 ${index < nestedRecipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                          className="flex-row items-center justify-between py-2"
+                          style={index < nestedRecipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
                             <Ionicons name="search" size={16} color="#7CB342" />
-                            <Text className="text-base text-gray-800 ml-2">{material.name}</Text>
+                            <Text className="text-base ml-2" style={{ color: theme.text }}>{material.name}</Text>
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>
@@ -158,13 +164,13 @@ export default function CraftingTableScreen() {
                         </Pressable>
                       ))}
                     </View>
-                    <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
+                    <Text className="text-xs mt-2 text-center" style={{ color: theme.textMuted }}>{t.craftingTable.tapToViewRecipe}</Text>
                   </View>
                 )}
 
                 {/* Description */}
                 <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text className="text-gray-700 leading-6">{nestedRecipe.description}</Text>
+                  <Text className="leading-6" style={{ color: theme.textSecondary }}>{nestedRecipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
@@ -173,8 +179,8 @@ export default function CraftingTableScreen() {
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold text-gray-800 mb-1">{t.craftingTable.whereToFind}</Text>
-                        <Text className="text-sm text-gray-700 leading-5">{nestedRecipe.whereToFind}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.craftingTable.whereToFind}</Text>
+                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{nestedRecipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
@@ -192,7 +198,7 @@ export default function CraftingTableScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
           {/* Header */}
@@ -206,15 +212,16 @@ export default function CraftingTableScreen() {
 
           <ScrollView className="flex-1 px-6 pt-6" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
             {/* Search Section */}
-            <Text className="text-xl font-semibold text-gray-800 mb-3">{t.craftingTable.whatToCraft}</Text>
+            <Text className="text-xl font-semibold mb-3" style={{ color: theme.text }}>{t.craftingTable.whatToCraft}</Text>
 
-            <View className="bg-gray-100 rounded-xl p-4 mb-4 border-2 border-gray-200">
+            <View className="rounded-xl p-4 mb-4 border-2" style={{ backgroundColor: theme.input, borderColor: theme.inputBorder }}>
               <TextInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder={t.craftingTable.searchPlaceholder}
-                placeholderTextColor="#9CA3AF"
-                className="text-base text-gray-800"
+                placeholderTextColor={theme.inputPlaceholder}
+                className="text-base"
+                style={{ color: theme.text }}
                 onSubmitEditing={() => handleSearch()}
                 editable={!isLoading}
                 autoCapitalize="none"
@@ -251,10 +258,10 @@ export default function CraftingTableScreen() {
             {/* Suggestions */}
             {recipe?.suggestions && recipe.suggestions.length > 0 && (
               <View className="mb-6">
-                <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mb-3">
+                <View className="border-2 rounded-xl p-4 mb-3" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8", borderColor: isDarkMode ? "#854D0E" : "#FEF08A" }}>
                   <View className="flex-row items-start mb-2">
                     <Ionicons name="bulb-outline" size={20} color="#F59E0B" />
-                    <Text className="text-gray-700 font-semibold ml-2">{t.craftingTable.similarItems}</Text>
+                    <Text className="font-semibold ml-2" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>{t.craftingTable.similarItems}</Text>
                   </View>
                 </View>
                 <View className="flex-row flex-wrap">
@@ -280,25 +287,26 @@ export default function CraftingTableScreen() {
 
             {/* Recipe Display */}
             {recipe && (
-              <View className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
-                <Text className="text-2xl font-bold text-gray-800 mb-4 text-center">{recipe.name}</Text>
+              <View className="rounded-xl border-2 p-6 mb-6" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
+                <Text className="text-2xl font-bold mb-4 text-center" style={{ color: theme.text }}>{recipe.name}</Text>
 
                 {renderCraftingGrid(recipe)}
 
                 {/* Materials */}
                 {recipe.materials.length > 0 && (
                   <View className="mb-4">
-                    <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.materialsNeeded}</Text>
-                    <View className="bg-gray-50 rounded-lg p-4">
+                    <Text className="text-lg font-semibold mb-3" style={{ color: theme.text }}>{t.craftingTable.materialsNeeded}</Text>
+                    <View className="rounded-lg p-4" style={{ backgroundColor: theme.backgroundSecondary }}>
                       {recipe.materials.map((material, index) => (
                         <Pressable
                           key={material.id}
                           onPress={() => handleMaterialPress(material.name)}
-                          className={`flex-row items-center justify-between py-2 ${index < recipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                          className="flex-row items-center justify-between py-2"
+                          style={index < recipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
                             <Ionicons name="search" size={16} color="#7CB342" />
-                            <Text className="text-base text-gray-800 ml-2">{material.name}</Text>
+                            <Text className="text-base ml-2" style={{ color: theme.text }}>{material.name}</Text>
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>
@@ -306,13 +314,13 @@ export default function CraftingTableScreen() {
                         </Pressable>
                       ))}
                     </View>
-                    <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
+                    <Text className="text-xs mt-2 text-center" style={{ color: theme.textMuted }}>{t.craftingTable.tapToViewRecipe}</Text>
                   </View>
                 )}
 
                 {/* Description */}
                 <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text className="text-gray-700 leading-6">{recipe.description}</Text>
+                  <Text className="leading-6" style={{ color: theme.textSecondary }}>{recipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
@@ -321,8 +329,8 @@ export default function CraftingTableScreen() {
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold text-gray-800 mb-1">{t.craftingTable.whereToFind}</Text>
-                        <Text className="text-sm text-gray-700 leading-5">{recipe.whereToFind}</Text>
+                        <Text className="text-sm font-semibold mb-1" style={{ color: theme.text }}>{t.craftingTable.whereToFind}</Text>
+                        <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>{recipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
@@ -335,7 +343,7 @@ export default function CraftingTableScreen() {
               <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mt-4">
                 <View className="flex-row items-start">
                   <Ionicons name="information-circle" size={24} color="#F59E0B" />
-                  <Text className="text-gray-700 ml-3 flex-1 leading-6">
+                  <Text className="ml-3 flex-1 leading-6" style={{ color: theme.textSecondary }}>
                     {t.craftingTable.infoMessage} {minecraftEdition === "java" ? t.craftingTable.javaEdition : t.craftingTable.bedrockEdition} {t.craftingTable.edition}.
                   </Text>
                 </View>

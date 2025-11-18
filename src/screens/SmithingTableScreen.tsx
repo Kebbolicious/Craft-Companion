@@ -9,7 +9,9 @@ import { getSmithingRecipe } from "../api/minecraft-service";
 import { SmithingRecipe } from "../types/minecraft";
 import { useAppStore } from "../state/appStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useUserStore } from "../state/userStore";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -18,6 +20,8 @@ export default function SmithingTableScreen() {
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const language = useLanguageStore((s) => s.language);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [smithingRecipe, setSmithingRecipe] = useState<SmithingRecipe | null>(null);
@@ -43,7 +47,7 @@ export default function SmithingTableScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-3 bg-gray-700 border-b-4 border-gray-900">
@@ -54,13 +58,14 @@ export default function SmithingTableScreen() {
         </View>
 
         {/* Search Bar */}
-        <View className="px-6 py-4 bg-gray-100 border-b-2 border-gray-200">
-          <Text className="text-sm text-gray-900 mb-2 font-semibold">Search for an upgrade or trim</Text>
+        <View className="px-6 py-4 border-b-2" style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }}>
+          <Text className="text-sm mb-2 font-semibold" style={{ color: theme.text }}>Search for an upgrade or trim</Text>
           <View className="flex-row">
             <TextInput
-              className="flex-1 bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800"
+              className="flex-1 border-2 rounded-lg px-4 py-3 text-base"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="e.g., Netherite Helmet, Coast Armor Trim..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
@@ -80,7 +85,7 @@ export default function SmithingTableScreen() {
           {isLoading && (
             <View className="py-12 items-center">
               <ActivityIndicator size="large" color="#374151" />
-              <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+              <Text className="mt-4" style={{ color: theme.textSecondary }}>{t.common.loading}</Text>
             </View>
           )}
 
@@ -96,35 +101,35 @@ export default function SmithingTableScreen() {
           {smithingRecipe && !isLoading && (
             <View className="px-6 pt-6">
               {/* Recipe Header */}
-              <View className="bg-gray-700 rounded-xl p-6 mb-6">
+              <View className="rounded-xl p-6 mb-6" style={{ backgroundColor: isDarkMode ? "#374151" : "#4B5563" }}>
                 <Text className="text-3xl font-bold text-white text-center mb-2">{smithingRecipe.name}</Text>
-                <Text className="text-gray-200 text-center">{smithingRecipe.description}</Text>
+                <Text className="text-center" style={{ color: isDarkMode ? "#E5E7EB" : "#E5E7EB" }}>{smithingRecipe.description}</Text>
               </View>
 
               {/* Smithing Table Visual */}
               <View className="items-center mb-6">
-                <Text className="text-lg font-semibold text-gray-800 mb-3">Smithing Table Recipe</Text>
-                <View className="bg-gray-200 p-6 rounded-xl border-4 border-gray-300 w-full">
+                <Text className="text-lg font-semibold mb-3" style={{ color: theme.text }}>Smithing Table Recipe</Text>
+                <View className="p-6 rounded-xl border-4 w-full" style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }}>
                   {/* Template */}
                   <View className="mb-4">
-                    <Text className="text-xs text-gray-600 mb-2 font-semibold">TEMPLATE</Text>
-                    <View className="bg-white border-2 border-gray-400 rounded-lg p-3">
-                      <Text className="text-base text-gray-800">{smithingRecipe.template}</Text>
+                    <Text className="text-xs mb-2 font-semibold" style={{ color: theme.textSecondary }}>TEMPLATE</Text>
+                    <View className="border-2 rounded-lg p-3" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
+                      <Text className="text-base" style={{ color: theme.text }}>{smithingRecipe.template}</Text>
                     </View>
                   </View>
 
                   {/* Base + Addition */}
                   <View className="flex-row mb-4">
                     <View className="flex-1 mr-2">
-                      <Text className="text-xs text-gray-600 mb-2 font-semibold">BASE</Text>
-                      <View className="bg-white border-2 border-gray-400 rounded-lg p-3">
-                        <Text className="text-base text-gray-800">{smithingRecipe.base}</Text>
+                      <Text className="text-xs mb-2 font-semibold" style={{ color: theme.textSecondary }}>BASE</Text>
+                      <View className="border-2 rounded-lg p-3" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
+                        <Text className="text-base" style={{ color: theme.text }}>{smithingRecipe.base}</Text>
                       </View>
                     </View>
                     <View className="flex-1 ml-2">
-                      <Text className="text-xs text-gray-600 mb-2 font-semibold">ADDITION</Text>
-                      <View className="bg-white border-2 border-gray-400 rounded-lg p-3">
-                        <Text className="text-base text-gray-800">{smithingRecipe.addition}</Text>
+                      <Text className="text-xs mb-2 font-semibold" style={{ color: theme.textSecondary }}>ADDITION</Text>
+                      <View className="border-2 rounded-lg p-3" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
+                        <Text className="text-base" style={{ color: theme.text }}>{smithingRecipe.addition}</Text>
                       </View>
                     </View>
                   </View>
@@ -136,7 +141,7 @@ export default function SmithingTableScreen() {
 
                   {/* Result */}
                   <View>
-                    <Text className="text-xs text-gray-600 mb-2 font-semibold">RESULT</Text>
+                    <Text className="text-xs mb-2 font-semibold" style={{ color: theme.textSecondary }}>RESULT</Text>
                     <View className="bg-[#7CB342] rounded-xl p-4">
                       <Text className="text-lg font-bold text-white text-center">{smithingRecipe.result}</Text>
                     </View>
@@ -147,14 +152,15 @@ export default function SmithingTableScreen() {
               {/* Materials */}
               {smithingRecipe.materials.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-4">Materials Needed</Text>
-                  <View className="bg-white rounded-xl p-4 border-2 border-gray-200">
+                  <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Materials Needed</Text>
+                  <View className="rounded-xl p-4 border-2" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                     {smithingRecipe.materials.map((material, index) => (
                       <View
                         key={material.id}
-                        className={`flex-row items-center justify-between py-3 ${index < smithingRecipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                        className="flex-row items-center justify-between py-3"
+                        style={index < smithingRecipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                       >
-                        <Text className="text-base text-gray-800 flex-1">{material.name}</Text>
+                        <Text className="text-base flex-1" style={{ color: theme.text }}>{material.name}</Text>
                         <View className="bg-gray-700 rounded-full px-3 py-1">
                           <Text className="text-white font-semibold">{material.quantity}</Text>
                         </View>
@@ -169,11 +175,11 @@ export default function SmithingTableScreen() {
           {!isLoading && !error && !smithingRecipe && (
             <View className="px-6 py-12">
               <View className="items-center">
-                <View className="w-24 h-24 bg-gray-100 rounded-full items-center justify-center mb-4">
+                <View className="w-24 h-24 rounded-full items-center justify-center mb-4" style={{ backgroundColor: theme.backgroundSecondary }}>
                   <Ionicons name="hammer" size={48} color="#374151" />
                 </View>
-                <Text className="text-xl font-semibold text-gray-800 mb-2 text-center">Upgrade Your Gear</Text>
-                <Text className="text-gray-600 text-center leading-6">
+                <Text className="text-xl font-semibold mb-2 text-center" style={{ color: theme.text }}>Upgrade Your Gear</Text>
+                <Text className="text-center leading-6" style={{ color: theme.textSecondary }}>
                   Search for netherite upgrades or armor trims to see what you need at the smithing table.
                 </Text>
               </View>

@@ -7,6 +7,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { Material } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
+import { useUserStore } from "../state/userStore";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -19,6 +21,8 @@ interface CalculatorItem {
 export default function MaterialCalculatorScreen() {
   const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [items, setItems] = useState<CalculatorItem[]>([]);
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
@@ -61,7 +65,7 @@ export default function MaterialCalculatorScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
@@ -78,7 +82,7 @@ export default function MaterialCalculatorScreen() {
 
         {/* Instructions */}
         <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm text-gray-700 leading-5">
+          <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>
             Add materials and quantities to calculate totals for multiple builds. Perfect for planning large projects!
           </Text>
         </View>
@@ -90,8 +94,8 @@ export default function MaterialCalculatorScreen() {
                 <View className="w-24 h-24 bg-green-100 rounded-full items-center justify-center mb-4">
                   <Ionicons name="calculator" size={48} color="#7CB342" />
                 </View>
-                <Text className="text-xl font-semibold text-gray-800 mb-2 text-center">Start Calculating</Text>
-                <Text className="text-gray-600 text-center leading-6 mb-6">
+                <Text className="text-xl font-semibold mb-2 text-center" style={{ color: theme.text }}>Start Calculating</Text>
+                <Text className="text-center leading-6 mb-6" style={{ color: theme.textSecondary }}>
                   Add materials you need to build and track the total quantities required.
                 </Text>
                 <Pressable onPress={() => setIsAddModalVisible(true)} className="bg-[#7CB342] rounded-lg px-6 py-3">
@@ -115,15 +119,16 @@ export default function MaterialCalculatorScreen() {
 
               {/* Items List */}
               <View className="mb-6">
-                <Text className="text-2xl font-bold text-gray-800 mb-4">Materials List</Text>
-                <View className="bg-white rounded-xl border-2 border-gray-200">
+                <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Materials List</Text>
+                <View className="rounded-xl border-2" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                   {items.map((item, index) => (
                     <View
                       key={item.id}
-                      className={`flex-row items-center justify-between p-4 ${index < items.length - 1 ? "border-b border-gray-200" : ""}`}
+                      className="flex-row items-center justify-between p-4"
+                      style={index < items.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                     >
                       <View className="flex-1 mr-4">
-                        <Text className="text-lg font-semibold text-gray-800">{item.name}</Text>
+                        <Text className="text-lg font-semibold" style={{ color: theme.text }}>{item.name}</Text>
                       </View>
 
                       <View className="flex-row items-center">
@@ -168,7 +173,7 @@ export default function MaterialCalculatorScreen() {
 
       {/* Add Item Modal */}
       <Modal visible={isAddModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsAddModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
           <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
             <Text className="text-xl font-bold text-white flex-1">Add Material</Text>
             <Pressable onPress={() => setIsAddModalVisible(false)} className="p-2">
@@ -177,21 +182,23 @@ export default function MaterialCalculatorScreen() {
           </View>
 
           <View className="px-6 pt-6">
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Material Name</Text>
+            <Text className="text-sm font-semibold mb-2" style={{ color: theme.textSecondary }}>Material Name</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-4"
+              className="border-2 rounded-lg px-4 py-3 text-base mb-4"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="e.g., Oak Planks, Iron Ingot..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newItemName}
               onChangeText={setNewItemName}
               autoFocus
             />
 
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Quantity</Text>
+            <Text className="text-sm font-semibold mb-2" style={{ color: theme.textSecondary }}>Quantity</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-6"
+              className="border-2 rounded-lg px-4 py-3 text-base mb-6"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="1"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newItemQuantity}
               onChangeText={setNewItemQuantity}
               keyboardType="number-pad"

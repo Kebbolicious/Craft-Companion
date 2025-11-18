@@ -11,6 +11,7 @@ import { useAppStore } from "../state/appStore";
 import { useLanguageStore } from "../state/languageStore";
 import { useTranslation } from "../hooks/useTranslation";
 import { useUserStore } from "../state/userStore";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -22,6 +23,8 @@ export default function EnchantmentTableScreen() {
   const favorites = useUserStore((s) => s.favorites);
   const addFavorite = useUserStore((s) => s.addFavorite);
   const removeFavorite = useUserStore((s) => s.removeFavorite);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const theme = getThemeColors(isDarkMode);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [enchantmentInfo, setEnchantmentInfo] = useState<EnchantmentRecipe | null>(null);
@@ -59,7 +62,7 @@ export default function EnchantmentTableScreen() {
   const isFavorited = enchantmentInfo ? favorites.includes(enchantmentInfo.id) : false;
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1" style={{ backgroundColor: theme.background }}>
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-3 bg-purple-600 border-b-4 border-purple-800">
@@ -75,13 +78,14 @@ export default function EnchantmentTableScreen() {
         </View>
 
         {/* Search Bar */}
-        <View className="px-6 py-4 bg-purple-100 border-b-2 border-purple-200">
-          <Text className="text-sm text-purple-900 mb-2 font-semibold">Search for an item to enchant</Text>
+        <View className="px-6 py-4" style={{ backgroundColor: isDarkMode ? "#581C87" : "#F3E8FF", borderBottomWidth: 2, borderBottomColor: isDarkMode ? "#6B21A8" : "#E9D5FF" }}>
+          <Text className="text-sm mb-2 font-semibold" style={{ color: isDarkMode ? "#FAF5FF" : "#581C87" }}>Search for an item to enchant</Text>
           <View className="flex-row">
             <TextInput
-              className="flex-1 bg-white border-2 border-purple-300 rounded-lg px-4 py-3 text-base text-gray-800"
+              className="flex-1 border-2 rounded-lg px-4 py-3 text-base"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
               placeholder="e.g., Diamond Sword, Bow, Helmet..."
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
               onSubmitEditing={handleSearch}
@@ -101,15 +105,15 @@ export default function EnchantmentTableScreen() {
           {isLoading && (
             <View className="py-12 items-center">
               <ActivityIndicator size="large" color="#9333EA" />
-              <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+              <Text className="mt-4" style={{ color: theme.textSecondary }}>{t.common.loading}</Text>
             </View>
           )}
 
           {error && (
-            <View className="mx-6 mt-6 bg-red-100 border-2 border-red-300 rounded-lg p-4">
+            <View className="mx-6 mt-6 bg-red-100 border-2 border-red-300 rounded-lg p-4" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2", borderColor: isDarkMode ? "#991B1B" : "#FCA5A5" }}>
               <View className="flex-row items-center">
                 <Ionicons name="alert-circle" size={24} color="#DC2626" />
-                <Text className="text-red-700 ml-2 flex-1">{error}</Text>
+                <Text className="ml-2 flex-1" style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }}>{error}</Text>
               </View>
             </View>
           )}
@@ -123,10 +127,10 @@ export default function EnchantmentTableScreen() {
               </View>
 
               {/* Bookshelves Needed */}
-              <View className="bg-orange-100 rounded-xl p-4 mb-6 border-2 border-orange-300">
+              <View className="rounded-xl p-4 mb-6 border-2" style={{ backgroundColor: isDarkMode ? "#7C2D12" : "#FFEDD5", borderColor: isDarkMode ? "#9A3412" : "#FED7AA" }}>
                 <View className="flex-row items-center justify-center">
                   <Ionicons name="library" size={24} color="#EA580C" />
-                  <Text className="text-lg font-semibold text-orange-900 ml-2">
+                  <Text className="text-lg font-semibold ml-2" style={{ color: isDarkMode ? "#FDBA74" : "#7C2D12" }}>
                     Minimum {enchantmentInfo.minBookshelvesNeeded} bookshelves needed
                   </Text>
                 </View>
@@ -134,12 +138,14 @@ export default function EnchantmentTableScreen() {
 
               {/* Available Enchantments */}
               <View className="mb-6">
-                <Text className="text-2xl font-bold text-gray-800 mb-4">Available Enchantments</Text>
+                <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Available Enchantments</Text>
                 {enchantmentInfo.enchantments.map((enchant, index) => (
                   <View
                     key={enchant.id}
-                    className="bg-white rounded-xl border-2 border-purple-200 p-4 mb-3"
+                    className="rounded-xl border-2 p-4 mb-3"
                     style={{
+                      backgroundColor: theme.card,
+                      borderColor: isDarkMode ? "#6B21A8" : "#E9D5FF",
                       shadowColor: "#000",
                       shadowOffset: { width: 0, height: 1 },
                       shadowOpacity: 0.1,
@@ -148,26 +154,26 @@ export default function EnchantmentTableScreen() {
                     }}
                   >
                     <View className="flex-row items-center justify-between mb-2">
-                      <Text className="text-xl font-bold text-purple-900 flex-1">{enchant.name}</Text>
+                      <Text className="text-xl font-bold flex-1" style={{ color: isDarkMode ? "#E9D5FF" : "#581C87" }}>{enchant.name}</Text>
                       <View className="bg-purple-600 rounded-full px-3 py-1">
                         <Text className="text-white font-semibold">Max Level {enchant.maxLevel}</Text>
                       </View>
                     </View>
 
-                    <Text className="text-base text-gray-700 mb-3 leading-6">{enchant.description}</Text>
+                    <Text className="text-base mb-3 leading-6" style={{ color: theme.textSecondary }}>{enchant.description}</Text>
 
                     {enchant.treasureOnly && (
-                      <View className="bg-yellow-100 rounded-lg px-3 py-2 mb-2">
+                      <View className="rounded-lg px-3 py-2 mb-2" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEF3C7" }}>
                         <View className="flex-row items-center">
                           <Ionicons name="diamond" size={16} color="#F59E0B" />
-                          <Text className="text-sm text-yellow-900 font-semibold ml-2">Treasure Enchantment</Text>
+                          <Text className="text-sm font-semibold ml-2" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>Treasure Enchantment</Text>
                         </View>
                       </View>
                     )}
 
                     {enchant.conflictsWith && enchant.conflictsWith.length > 0 && (
-                      <View className="bg-red-50 rounded-lg px-3 py-2">
-                        <Text className="text-sm text-gray-700">
+                      <View className="rounded-lg px-3 py-2" style={{ backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2" }}>
+                        <Text className="text-sm" style={{ color: theme.textSecondary }}>
                           <Text className="font-semibold">Conflicts with: </Text>
                           {enchant.conflictsWith.join(", ")}
                         </Text>
@@ -180,14 +186,15 @@ export default function EnchantmentTableScreen() {
               {/* Materials Needed */}
               {enchantmentInfo.materials.length > 0 && (
                 <View className="mb-6">
-                  <Text className="text-2xl font-bold text-gray-800 mb-4">Materials Needed</Text>
-                  <View className="bg-white rounded-xl p-4 border-2 border-gray-200">
+                  <Text className="text-2xl font-bold mb-4" style={{ color: theme.text }}>Materials Needed</Text>
+                  <View className="rounded-xl p-4 border-2" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
                     {enchantmentInfo.materials.map((material, index) => (
                       <View
                         key={material.id}
-                        className={`flex-row items-center justify-between py-3 ${index < enchantmentInfo.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                        className={`flex-row items-center justify-between py-3 ${index < enchantmentInfo.materials.length - 1 ? "border-b" : ""}`}
+                        style={{ borderBottomColor: theme.border }}
                       >
-                        <Text className="text-base text-gray-800 flex-1">{material.name}</Text>
+                        <Text className="text-base flex-1" style={{ color: theme.text }}>{material.name}</Text>
                         <View className="bg-purple-600 rounded-full px-3 py-1">
                           <Text className="text-white font-semibold">{material.quantity}</Text>
                         </View>
@@ -202,11 +209,11 @@ export default function EnchantmentTableScreen() {
           {!isLoading && !error && !enchantmentInfo && (
             <View className="px-6 py-12">
               <View className="items-center">
-                <View className="w-24 h-24 bg-purple-100 rounded-full items-center justify-center mb-4">
+                <View className="w-24 h-24 rounded-full items-center justify-center mb-4" style={{ backgroundColor: isDarkMode ? "#581C87" : "#F3E8FF" }}>
                   <Ionicons name="star" size={48} color="#9333EA" />
                 </View>
-                <Text className="text-xl font-semibold text-gray-800 mb-2 text-center">Enchant Your Gear</Text>
-                <Text className="text-gray-600 text-center leading-6">
+                <Text className="text-xl font-semibold mb-2 text-center" style={{ color: theme.text }}>Enchant Your Gear</Text>
+                <Text className="text-center leading-6" style={{ color: theme.textSecondary }}>
                   Search for any item to see what enchantments you can apply and what materials you need.
                 </Text>
               </View>
