@@ -72,7 +72,7 @@ export default function EnchantmentTableScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Enchantment Table</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.home.enchantmentTable}</Text>
           {enchantmentInfo && (
             <Pressable onPress={toggleFavorite} className="p-2">
               <Ionicons name={isFavorited ? "star" : "star-outline"} size={24} color="white" />

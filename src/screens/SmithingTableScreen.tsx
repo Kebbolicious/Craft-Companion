@@ -57,7 +57,7 @@ export default function SmithingTableScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Smithing Table</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.home.smithingTable}</Text>
         </View>
 
         {/* Search Bar */}

@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useUserStore } from "../state/userStore";
 import { getThemeColors } from "../utils/theme";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -59,6 +60,7 @@ const quickRefData = [
 ];
 
 export default function QuickReferenceScreen() {
+  const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const isDarkMode = useUserStore((s) => s.isDarkMode);
   const theme = getThemeColors(isDarkMode);
@@ -83,11 +85,11 @@ export default function QuickReferenceScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Quick Reference</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.home.quickReference}</Text>
         </View>
 
-        <View className="px-6 py-4 bg-green-50 border-b-2 border-green-100">
-          <Text className="text-sm leading-5" style={{ color: theme.textSecondary }}>
+        <View className="px-6 py-4 border-b-2" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7", borderColor: isDarkMode ? "#166534" : "#BBF7D0" }}>
+          <Text className="text-sm leading-5" style={{ color: isDarkMode ? "#BBF7D0" : "#14532D" }}>
             Quick reference cards for potions, enchantments, and block properties.
           </Text>
         </View>
@@ -125,8 +127,8 @@ export default function QuickReferenceScreen() {
           </View>
 
           <View className="px-6 py-6">
-            <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
-              <Text className="text-sm leading-6" style={{ color: theme.textSecondary }}>
+            <View className="border-l-4 border-blue-400 p-4 rounded-lg" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE" }}>
+              <Text className="text-sm leading-6" style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}>
                 <Text className="font-semibold">Tip:</Text> Use the Crafting Table, Brewing Stand, and Enchantment Table for detailed recipes and information!
               </Text>
             </View>
