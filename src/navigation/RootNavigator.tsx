@@ -8,6 +8,7 @@ import HomeScreen from "../screens/HomeScreen";
 import OnboardingScreen from "../screens/OnboardingScreen";
 import ProjectDetailScreen from "../screens/ProjectDetailScreen";
 import CraftingTableScreen from "../screens/CraftingTableScreen";
+import BrewingStandScreen from "../screens/BrewingStandScreen";
 import SavedProjectsScreen from "../screens/SavedProjectsScreen";
 import SettingsScreen from "../screens/SettingsScreen";
 
@@ -16,6 +17,7 @@ export type RootStackParamList = {
   Onboarding: undefined;
   ProjectDetail: { project: Project };
   CraftingTable: undefined;
+  BrewingStand: undefined;
   SavedProjects: undefined;
   Settings: undefined;
 };
@@ -37,6 +39,7 @@ export default function RootNavigator() {
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} />
       <Stack.Screen name="CraftingTable" component={CraftingTableScreen} />
+      <Stack.Screen name="BrewingStand" component={BrewingStandScreen} />
       <Stack.Screen name="SavedProjects" component={SavedProjectsScreen} />
       <Stack.Screen
         name="Settings"

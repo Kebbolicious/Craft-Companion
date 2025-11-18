@@ -37,6 +37,17 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - **Smart fuzzy search**: Get suggestions for similar items when search doesn't match exactly
 - **Infinite recipe depth**: Explore nested recipes as deep as needed to find all base materials
 
+### 🧪 Brewing Stand
+- Look up brewing recipes for any Minecraft potion
+- Visual brewing stand showing ingredient and base potion
+- Complete materials list including all required ingredients
+- Edition-specific brewing recipes
+- **Nested ingredient recipes**: Tap on any ingredient to see how to craft or obtain it
+- **Smart fuzzy search**: Get suggestions for similar potions when search doesn't match exactly
+- **Potion effects**: See detailed effects and durations for each potion
+- **Brewing time**: Know exactly how long each potion takes to brew
+- **Where to find**: Get location info for hard-to-find brewing ingredients
+
 ### 💾 Save & Share
 - Save your favorite projects for quick access
 - Share build guides with friends

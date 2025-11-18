@@ -26,6 +26,20 @@ export interface CraftingRecipe {
   whereToFind?: string | null;
 }
 
+// Brewing Recipe Interface
+export interface BrewingRecipe {
+  id: string;
+  name: string;
+  basePotion: string;
+  ingredient: string;
+  materials: Material[];
+  description: string;
+  suggestions?: string[] | null;
+  whereToFind?: string | null;
+  brewingTime?: string;
+  effects?: string;
+}
+
 // Build Step Interface
 export interface BuildStep {
   id: string;

@@ -1,5 +1,5 @@
 import { getOpenAIChatResponse } from "./chat-service";
-import { Project, Difficulty, MinecraftEdition, CraftingRecipe } from "../types/minecraft";
+import { Project, Difficulty, MinecraftEdition, CraftingRecipe, BrewingRecipe } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
 
 const getLanguageInstruction = (language: SupportedLanguage): string => {
@@ -144,5 +144,72 @@ ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all material names 
   } catch (error) {
     console.error("Error getting crafting recipe:", error);
     throw new Error("Failed to get crafting recipe. Please try again.");
+  }
+};
+
+export const getBrewingRecipe = async (
+  potionName: string,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Promise<BrewingRecipe> => {
+  const languageInstruction = getLanguageInstruction(language);
+
+  const prompt = `You are a Minecraft brewing expert. Provide the brewing recipe for "${potionName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
+
+IMPORTANT: If the potion name is unclear or doesn't match exactly, try to find the closest matching potion. For example:
+- "healing potion" → "Potion of Healing"
+- "strength" → "Potion of Strength"
+- Misspellings or partial names should match to the most likely potion
+
+Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
+{
+  "name": "potion name ${language === "de" ? "(in German)" : "(in English)"}",
+  "basePotion": "base potion name ${language === "de" ? "(in German)" : "(in English)"}",
+  "ingredient": "ingredient name ${language === "de" ? "(in German)" : "(in English)"}",
+  "materials": [{"id": "unique-id", "name": "material name ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
+  "description": "brewing instruction ${language === "de" ? "(in German)" : "(in English)"}",
+  "suggestions": ["similar potion 1", "similar potion 2"] or null,
+  "whereToFind": "location info for ingredients ${language === "de" ? "(in German)" : "(in English)"}" or null,
+  "brewingTime": "time estimate ${language === "de" ? "(in German)" : "(in English)"}",
+  "effects": "potion effects ${language === "de" ? "(in German)" : "(in English)"}"
+}
+
+Include all materials needed (water bottles, blaze powder for fuel, base potion ingredients, modifier ingredients).
+For ingredients that must be found, provide whereToFind information with locations, biomes, or how to obtain them.
+If the search query was ambiguous, include 2-4 alternative suggestions in the suggestions array.
+
+${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all item and ingredient names." : "ALL TEXT MUST BE IN ENGLISH"}`;
+
+  try {
+    const response = await getOpenAIChatResponse(prompt);
+    const content = response.content.trim();
+
+    // Remove markdown code blocks if present
+    let jsonStr = content;
+    if (content.startsWith("```")) {
+      jsonStr = content.replace(/```json?\n?/g, "").replace(/```\n?$/g, "").trim();
+    }
+
+    const brewingData = JSON.parse(jsonStr);
+
+    const recipe: BrewingRecipe = {
+      id: `brewing-${Date.now()}`,
+      name: brewingData.name || potionName,
+      basePotion: brewingData.basePotion || "",
+      ingredient: brewingData.ingredient || "",
+      materials: brewingData.materials || [],
+      description: brewingData.description || "",
+      suggestions: brewingData.suggestions || null,
+      whereToFind: brewingData.whereToFind || null,
+      brewingTime: brewingData.brewingTime || null,
+      effects: brewingData.effects || null,
+    };
+
+    return recipe;
+  } catch (error) {
+    console.error("Error getting brewing recipe:", error);
+    throw new Error("Failed to get brewing recipe. Please try again.");
   }
 };

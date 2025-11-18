@@ -24,6 +24,7 @@ export default {
     recentSearches: "Recent Searches",
     quickAccess: "Quick Access",
     craftingTable: "Crafting Table",
+    brewingStand: "Brewing Stand",
     savedProjects: "Saved Projects",
     errorEnterProject: "Please enter a project name",
   },
@@ -53,6 +54,22 @@ export default {
     tapToViewRecipe: "Tap any material to view its crafting recipe",
     similarItems: "Similar Items",
     whereToFind: "Where to Find",
+  },
+
+  // Brewing Stand Screen
+  brewingStand: {
+    title: "Brewing Stand",
+    whatToBrew: "What potion do you want to brew?",
+    searchPlaceholder: "e.g., healing, strength, invisibility",
+    getRecipe: "Get Recipe",
+    brewingProcess: "Brewing Process",
+    materialsNeeded: "Materials Needed",
+    infoMessage: "Search for any potion to see its brewing recipe and ingredients. Recipes are tailored to",
+    errorEnterPotion: "Please enter a potion name",
+    similarPotions: "Similar Potions",
+    effects: "Potion Effects",
+    brewingTime: "Brewing Time",
+    blazePowder: "Blaze Powder",
   },
 
   // Saved Projects Screen

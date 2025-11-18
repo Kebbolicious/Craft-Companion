@@ -172,7 +172,9 @@ export default function HomeScreen() {
               {/* Quick Actions */}
               <View className="mt-8">
                 <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.quickAccess}</Text>
-                <View className="flex-row">
+
+                {/* First Row */}
+                <View className="flex-row mb-3">
                   <Pressable
                     onPress={() => navigation.navigate("CraftingTable")}
                     className="flex-1 bg-[#2196F3] rounded-xl p-4 mr-2 items-center"
@@ -189,8 +191,26 @@ export default function HomeScreen() {
                   </Pressable>
 
                   <Pressable
+                    onPress={() => navigation.navigate("BrewingStand")}
+                    className="flex-1 bg-purple-600 rounded-xl p-4 ml-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="flask" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.brewingStand}</Text>
+                  </Pressable>
+                </View>
+
+                {/* Second Row */}
+                <View className="flex-row">
+                  <Pressable
                     onPress={() => navigation.navigate("SavedProjects")}
-                    className="flex-1 bg-[#FF9800] rounded-xl p-4 ml-2 items-center"
+                    className="flex-1 bg-[#FF9800] rounded-xl p-4 items-center"
                     style={{
                       shadowColor: "#000",
                       shadowOffset: { width: 0, height: 2 },

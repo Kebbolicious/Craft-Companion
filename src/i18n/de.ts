@@ -24,6 +24,7 @@ export default {
     recentSearches: "Letzte Suchen",
     quickAccess: "Schnellzugriff",
     craftingTable: "Werkbank",
+    brewingStand: "Braustand",
     savedProjects: "Gespeicherte Projekte",
     errorEnterProject: "Bitte gib einen Projektnamen ein",
   },
@@ -53,6 +54,22 @@ export default {
     tapToViewRecipe: "Tippe auf ein Material, um sein Rezept anzuzeigen",
     similarItems: "Ähnliche Gegenstände",
     whereToFind: "Wo zu finden",
+  },
+
+  // Brewing Stand Screen
+  brewingStand: {
+    title: "Braustand",
+    whatToBrew: "Welchen Trank möchtest du brauen?",
+    searchPlaceholder: "z.B. Heilung, Stärke, Unsichtbarkeit",
+    getRecipe: "Rezept anzeigen",
+    brewingProcess: "Brauprozess",
+    materialsNeeded: "Benötigte Materialien",
+    infoMessage: "Suche nach einem Trank, um sein Braurezept und die Zutaten zu sehen. Rezepte sind zugeschnitten auf",
+    errorEnterPotion: "Bitte gib einen Tranknamen ein",
+    similarPotions: "Ähnliche Tränke",
+    effects: "Trankeffekte",
+    brewingTime: "Brauzeit",
+    blazePowder: "Lohenstaub",
   },
 
   // Saved Projects Screen
