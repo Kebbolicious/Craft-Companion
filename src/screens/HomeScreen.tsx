@@ -13,6 +13,7 @@ import { Difficulty, MinecraftEdition } from "../types/minecraft";
 import { generateProjectInfo } from "../api/minecraft-service";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -46,9 +47,11 @@ export default function HomeScreen() {
       const project = await generateProjectInfo(searchQuery.trim(), selectedDifficulty, minecraftEdition, language);
       addRecentSearch(searchQuery.trim());
       setSearchQuery("");
+      await triggerSuccessHaptic();
       navigation.navigate("ProjectDetail", { project });
     } catch (err) {
       setError(err instanceof Error ? err.message : t.common.error);
+      await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
     }

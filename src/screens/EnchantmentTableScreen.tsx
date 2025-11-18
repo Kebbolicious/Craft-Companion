@@ -12,6 +12,7 @@ import { useLanguageStore } from "../state/languageStore";
 import { useTranslation } from "../hooks/useTranslation";
 import { useUserStore } from "../state/userStore";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -42,8 +43,10 @@ export default function EnchantmentTableScreen() {
     try {
       const info = await getEnchantmentInfo(searchQuery.trim(), minecraftEdition, language);
       setEnchantmentInfo(info);
+      await triggerSuccessHaptic();
     } catch (err) {
       setError(t.common.error);
+      await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
     }

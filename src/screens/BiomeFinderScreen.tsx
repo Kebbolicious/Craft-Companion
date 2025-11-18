@@ -12,6 +12,7 @@ import { useLanguageStore } from "../state/languageStore";
 import { useUserStore } from "../state/userStore";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -39,8 +40,10 @@ export default function BiomeFinderScreen() {
     try {
       const guide = await getBiomeGuide(searchQuery.trim(), minecraftEdition, language);
       setBiomeGuide(guide);
+      await triggerSuccessHaptic();
     } catch (err) {
       setError(t.common.error);
+      await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
     }

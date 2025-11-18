@@ -12,6 +12,7 @@ import { getCraftingRecipe } from "../api/minecraft-service";
 import { CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -47,11 +48,13 @@ export default function CraftingTableScreen() {
     try {
       const recipeData = await getCraftingRecipe(query, minecraftEdition, language);
       setRecipe(recipeData);
+      await triggerSuccessHaptic();
       if (!itemName) {
         setSearchQuery("");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.common.error);
+      await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
     }

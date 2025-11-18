@@ -15,6 +15,7 @@ import { getCraftingRecipe, modifyProject } from "../api/minecraft-service";
 import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ProjectDetailRouteProp = RouteProp<RootStackParamList, "ProjectDetail">;
@@ -102,9 +103,11 @@ export default function ProjectDetailScreen() {
     try {
       const nestedRecipeData = await getCraftingRecipe(materialName, minecraftEdition, language);
       setNestedRecipe(nestedRecipeData);
+      await triggerSuccessHaptic();
     } catch (err) {
       console.error("Error loading nested recipe:", err);
       setNestedRecipe(null);
+      await triggerErrorHaptic();
     } finally {
       setIsLoadingNested(false);
     }
@@ -141,9 +144,11 @@ export default function ProjectDetailScreen() {
 
         setCalculatedMaterials(materialsArray);
       }
+      await triggerSuccessHaptic();
     } catch (err) {
       console.error("Error calculating materials:", err);
       setCalculatedMaterials([]);
+      await triggerErrorHaptic();
     } finally {
       setIsCalculating(false);
     }
@@ -170,6 +175,7 @@ export default function ProjectDetailScreen() {
     setIsModifying(true);
     try {
       const modifiedProject = await modifyProject(project, modifyPrompt.trim(), language);
+      await triggerSuccessHaptic();
       setIsModifyModalVisible(false);
       setModifyPrompt("");
 
@@ -177,6 +183,7 @@ export default function ProjectDetailScreen() {
       navigation.replace("ProjectDetail", { project: modifiedProject });
     } catch (error) {
       console.error("Error modifying project:", error);
+      await triggerErrorHaptic();
       alert(t.projectDetail.modifyError);
     } finally {
       setIsModifying(false);

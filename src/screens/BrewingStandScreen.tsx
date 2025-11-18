@@ -12,6 +12,7 @@ import { getBrewingRecipe, getCraftingRecipe } from "../api/minecraft-service";
 import { BrewingRecipe, CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
+import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -47,11 +48,13 @@ export default function BrewingStandScreen() {
     try {
       const recipeData = await getBrewingRecipe(query, minecraftEdition, language);
       setRecipe(recipeData);
+      await triggerSuccessHaptic();
       if (!potionName) {
         setSearchQuery("");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.common.error);
+      await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
     }
