@@ -91,7 +91,7 @@ const itemNameMappings: Record<string, string> = {
 
 /**
  * Get Minecraft item image URL with smart name matching
- * Uses mc-api.net which is a reliable, maintained Minecraft API
+ * Uses mc-heads.net which provides reliable Minecraft item textures
  */
 export function getMinecraftItemImageSmart(itemName: string): string {
   const normalizedName = normalizeItemName(itemName);
@@ -99,12 +99,12 @@ export function getMinecraftItemImageSmart(itemName: string): string {
   // Check if we have a direct mapping
   const mappedName = itemNameMappings[normalizedName] || normalizedName;
 
-  // Use mc-api.net which provides reliable Minecraft item renders
-  // This API is specifically designed for Minecraft items and blocks
-  // Format: lowercase with underscores (e.g., "oak_log", "cobblestone")
-  const imageUrl = `https://mc-api.net/v3/item/renders/${mappedName}/png`;
+  // Use mc-heads.net for Minecraft item textures
+  // This service provides actual PNG images from Minecraft texture files
+  // Format: https://mc-heads.net/minecraft/item/{item_name}
+  const imageUrl = `https://mc-heads.net/minecraft/item/${mappedName}`;
 
-  console.log(`[Minecraft Images v3] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
+  console.log(`[Minecraft Images v4] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
 
   return imageUrl;
 }
