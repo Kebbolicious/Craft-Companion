@@ -86,11 +86,12 @@ const itemNameMappings: Record<string, string> = {
   "schaufel": "shovel",
   "axt": "axe",
   "schwert": "sword",
+  "bogen": "bow",
 };
 
 /**
  * Get Minecraft item image URL with smart name matching
- * Uses minecraft-items.vercel.app which provides reliable Minecraft item renders
+ * Uses mc-api.net which is a reliable, maintained Minecraft API
  */
 export function getMinecraftItemImageSmart(itemName: string): string {
   const normalizedName = normalizeItemName(itemName);
@@ -98,11 +99,12 @@ export function getMinecraftItemImageSmart(itemName: string): string {
   // Check if we have a direct mapping
   const mappedName = itemNameMappings[normalizedName] || normalizedName;
 
-  // Using minecraft-items.vercel.app which provides actual Minecraft item textures
-  // This API provides direct access to Minecraft item sprites
-  const imageUrl = `https://minecraft-items.vercel.app/api/item/${mappedName}`;
+  // Use mc-api.net which provides reliable Minecraft item renders
+  // This API is specifically designed for Minecraft items and blocks
+  // Format: lowercase with underscores (e.g., "oak_log", "cobblestone")
+  const imageUrl = `https://mc-api.net/v3/item/renders/${mappedName}/png`;
 
-  console.log(`[Minecraft Images] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
+  console.log(`[Minecraft Images v3] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
 
   return imageUrl;
 }

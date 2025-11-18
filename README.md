@@ -24,20 +24,22 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - Search for any project (e.g., "iron farm", "modern house", "redstone door")
 - Select difficulty level: Easy, Medium, or Hard
 - Get detailed step-by-step instructions
-- View complete materials list with quantities
+- View complete materials list with quantities and **Minecraft item icons**
 - See helpful tips for each build step
 - **Build Progress Tracker**: Check off materials and steps as you complete them
 - **Interactive material recipes**: Tap on any material to see how to craft it
 - **Deep recipe exploration**: Navigate through nested crafting recipes infinitely
+- **Tap to view full-screen**: Tap on any project preview image to view it in full-screen mode
 
 ### 📚 Crafting Table
 - Look up crafting recipes for any Minecraft item
-- Visual crafting grid showing item placement
-- Complete materials list
+- Visual crafting grid showing item placement with **Minecraft item images**
+- Complete materials list with item icons
 - Edition-specific recipes
 - **Nested recipe exploration**: Tap on any material to view its crafting recipe
 - **Smart fuzzy search**: Get suggestions for similar items when search doesn match exactly
 - **Infinite recipe depth**: Explore nested recipes as deep as needed
+- **Tap to view full-screen**: Tap on any project image to view it in full-screen mode
 
 ### 🧪 Brewing Stand
 - Look up brewing recipes for any Minecraft potion
@@ -203,7 +205,8 @@ src/
 │   ├── ai.ts                     # AI service types
 │   └── minecraft.ts              # Minecraft-specific types
 └── utils/
-    └── cn.ts                     # TailwindCSS class merger
+    ├── cn.ts                     # TailwindCSS class merger
+    └── minecraft-images.ts       # Minecraft item image fetching utility
 ```
 
 ## Key Features Explained
