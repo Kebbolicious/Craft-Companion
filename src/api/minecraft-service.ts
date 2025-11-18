@@ -24,14 +24,22 @@ export const generateProjectImage = async (projectName: string, category: string
 
     const imagePrompt = `A high-quality screenshot from Minecraft showing a finished ${projectName} build. The image shows ${context}. The perspective is from a player's viewpoint at an angle that shows the structure clearly. Realistic Minecraft game graphics with proper lighting, shadows, and authentic Minecraft block textures. The build looks like something actually constructed in the game by an experienced player.`;
 
-    const imageUrl = await generateImage(imagePrompt, {
-      size: "1024x1024",
-      quality: "high",
+    // Add timeout to prevent hanging
+    const timeout = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error("Image generation timeout")), 30000); // 30 second timeout
     });
+
+    const imageGeneration = generateImage(imagePrompt, {
+      size: "1024x1024",
+      quality: "medium", // Reduced from "high" to avoid size issues
+    });
+
+    const imageUrl = await Promise.race([imageGeneration, timeout]);
 
     return imageUrl;
   } catch (error) {
     console.error("Error generating project image:", error);
+    // Return undefined to gracefully handle the error and continue without image
     return undefined;
   }
 };

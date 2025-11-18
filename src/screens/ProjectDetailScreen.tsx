@@ -71,6 +71,7 @@ export default function ProjectDetailScreen() {
   const [isModifying, setIsModifying] = useState(false);
   const [projectImageUrl, setProjectImageUrl] = useState<string | undefined>(project.imageUrl);
   const [isLoadingImage, setIsLoadingImage] = useState(false);
+  const [imageLoadError, setImageLoadError] = useState(false);
 
   React.useEffect(() => {
     initializeProgress(project.id);
@@ -80,15 +81,19 @@ export default function ProjectDetailScreen() {
   // Load project image asynchronously if not already present
   React.useEffect(() => {
     const loadProjectImage = async () => {
-      if (!projectImageUrl && !isLoadingImage) {
+      if (!projectImageUrl && !isLoadingImage && !imageLoadError) {
         setIsLoadingImage(true);
+        setImageLoadError(false);
         try {
           const imageUrl = await generateProjectImage(project.name, project.category);
           if (imageUrl) {
             setProjectImageUrl(imageUrl);
+          } else {
+            setImageLoadError(true);
           }
         } catch (error) {
           console.error("Error loading project image:", error);
+          setImageLoadError(true);
         } finally {
           setIsLoadingImage(false);
         }
@@ -96,7 +101,7 @@ export default function ProjectDetailScreen() {
     };
 
     loadProjectImage();
-  }, [project.name, project.category, projectImageUrl, isLoadingImage]);
+  }, [project.name, project.category, projectImageUrl, isLoadingImage, imageLoadError]);
 
   const toggleSave = () => {
     if (isSaved) {
@@ -436,7 +441,7 @@ export default function ProjectDetailScreen() {
           </View>
 
           {/* Project Image */}
-          {(projectImageUrl || isLoadingImage) && (
+          {(projectImageUrl || isLoadingImage) && !imageLoadError && (
             <View style={{ backgroundColor: theme.backgroundSecondary }} className="px-6 py-6">
               <Text style={{ color: theme.text }} className="text-xl font-bold mb-4">{t.projectDetail.projectPreview || "Project Preview"}</Text>
               <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl overflow-hidden border-2">
@@ -450,6 +455,11 @@ export default function ProjectDetailScreen() {
                     source={{ uri: projectImageUrl }}
                     className="w-full h-64"
                     resizeMode="cover"
+                    onError={(error) => {
+                      console.error("Image load error:", error.nativeEvent.error);
+                      setImageLoadError(true);
+                      setProjectImageUrl(undefined);
+                    }}
                   />
                 ) : null}
               </View>
