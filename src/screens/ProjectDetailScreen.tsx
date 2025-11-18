@@ -177,7 +177,7 @@ export default function ProjectDetailScreen() {
       navigation.replace("ProjectDetail", { project: modifiedProject });
     } catch (error) {
       console.error("Error modifying project:", error);
-      alert("Failed to modify project. Please try again.");
+      alert(t.projectDetail.modifyError);
     } finally {
       setIsModifying(false);
     }
@@ -731,7 +731,7 @@ export default function ProjectDetailScreen() {
         <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
           {/* Modal Header */}
           <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
-            <Text className="text-xl font-bold text-white flex-1">Modify Project</Text>
+            <Text className="text-xl font-bold text-white flex-1">{t.projectDetail.modifyProject}</Text>
             <Pressable onPress={() => setIsModifyModalVisible(false)} className="p-2">
               <Ionicons name="close" size={28} color="white" />
             </Pressable>
@@ -739,23 +739,23 @@ export default function ProjectDetailScreen() {
 
           <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <View className="mb-6">
-              <Text style={{ color: theme.text }} className="text-lg font-bold mb-2">Current Project: {project.name}</Text>
+              <Text style={{ color: theme.text }} className="text-lg font-bold mb-2">{t.projectDetail.currentProject}: {project.name}</Text>
               <Text style={{ color: theme.textSecondary }} className="text-sm mb-4">{project.description}</Text>
 
               <View className="border-2 rounded-xl p-4 mb-4" style={{ backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8", borderColor: isDarkMode ? "#854D0E" : "#FEF08A" }}>
                 <View className="flex-row items-start">
                   <Ionicons name="information-circle" size={20} color="#F59E0B" />
                   <Text className="text-sm ml-2 flex-1 leading-6" style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}>
-                    Describe how you want to modify this project. For example: &ldquo;add automation&rdquo;, &ldquo;make it bigger&rdquo;, &ldquo;simplify it&rdquo;, &ldquo;add redstone contraptions&rdquo;, etc.
+                    {t.projectDetail.modifyInfoMessage}
                   </Text>
                 </View>
               </View>
 
-              <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">What changes do you want?</Text>
+              <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">{t.projectDetail.whatChanges}</Text>
               <TextInput
                 value={modifyPrompt}
                 onChangeText={setModifyPrompt}
-                placeholder="e.g., Add full automation with redstone..."
+                placeholder={t.projectDetail.modifyPlaceholder}
                 placeholderTextColor={theme.inputPlaceholder}
                 multiline
                 numberOfLines={4}
@@ -782,15 +782,15 @@ export default function ProjectDetailScreen() {
                 {isModifying ? (
                   <View className="flex-row items-center">
                     <ActivityIndicator size="small" color="white" />
-                    <Text className="text-white font-bold text-lg ml-2">Generating...</Text>
+                    <Text className="text-white font-bold text-lg ml-2">{t.projectDetail.generating}</Text>
                   </View>
                 ) : (
-                  <Text className="text-white font-bold text-lg">Generate Modified Project</Text>
+                  <Text className="text-white font-bold text-lg">{t.projectDetail.generateModified}</Text>
                 )}
               </Pressable>
 
               <Text style={{ color: theme.textMuted }} className="text-xs text-center mt-4 leading-5">
-                This will create a new project based on your current one with the requested modifications. Your original project will remain unchanged.
+                {t.projectDetail.modifyDisclaimer}
               </Text>
             </View>
           </ScrollView>

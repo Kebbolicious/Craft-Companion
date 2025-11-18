@@ -45,6 +45,15 @@ export default {
     totalMaterialsNeeded: "Benötigte Materialien zum Herstellen",
     calculatorDescription: "Um herzustellen",
     calculatorTip: "Tipp: Dies zeigt die direkten Materialien, die zum Herstellen dieses Gegenstands benötigt werden. Tippe auf ein Material, um sein Rezept zu sehen!",
+    modifyProject: "Projekt ändern",
+    currentProject: "Aktuelles Projekt",
+    modifyInfoMessage: "Beschreibe, wie du dieses Projekt ändern möchtest. Zum Beispiel: Automatisierung hinzufügen, größer machen, vereinfachen, Redstone-Konstruktionen hinzufügen, usw.",
+    whatChanges: "Welche Änderungen möchtest du?",
+    modifyPlaceholder: "z.B. Vollautomatisierung mit Redstone hinzufügen...",
+    generateModified: "Geändertes Projekt generieren",
+    generating: "Wird generiert...",
+    modifyDisclaimer: "Dies erstellt ein neues Projekt basierend auf deinem aktuellen mit den angeforderten Änderungen. Dein Originalprojekt bleibt unverändert.",
+    modifyError: "Projekt konnte nicht geändert werden. Bitte versuche es erneut.",
   },
 
   // Crafting Table Screen

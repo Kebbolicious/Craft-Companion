@@ -45,6 +45,15 @@ export default {
     totalMaterialsNeeded: "Materials Needed to Craft",
     calculatorDescription: "To craft",
     calculatorTip: "Tip: This shows the immediate materials needed to craft this item. Tap on any material to see its recipe!",
+    modifyProject: "Modify Project",
+    currentProject: "Current Project",
+    modifyInfoMessage: "Describe how you want to modify this project. For example: add automation, make it bigger, simplify it, add redstone contraptions, etc.",
+    whatChanges: "What changes do you want?",
+    modifyPlaceholder: "e.g., Add full automation with redstone...",
+    generateModified: "Generate Modified Project",
+    generating: "Generating...",
+    modifyDisclaimer: "This will create a new project based on your current one with the requested modifications. Your original project will remain unchanged.",
+    modifyError: "Failed to modify project. Please try again.",
   },
 
   // Crafting Table Screen
