@@ -5,8 +5,10 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
+import { useUserStore } from "../state/userStore";
 import { MinecraftEdition } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -15,6 +17,9 @@ export default function OnboardingScreen() {
   const t = useTranslation();
   const setMinecraftEdition = useAppStore((s) => s.setMinecraftEdition);
   const setHasCompletedOnboarding = useAppStore((s) => s.setHasCompletedOnboarding);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+
+  const theme = getThemeColors(isDarkMode);
 
   const handleEditionSelect = (edition: MinecraftEdition) => {
     setMinecraftEdition(edition);

@@ -6,7 +6,9 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useProjectsStore } from "../state/projectsStore";
+import { useUserStore } from "../state/userStore";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -15,6 +17,9 @@ export default function SavedProjectsScreen() {
   const navigation = useNavigation<NavigationProp>();
   const savedProjects = useProjectsStore((s) => s.savedProjects);
   const removeSavedProject = useProjectsStore((s) => s.removeSavedProject);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+
+  const theme = getThemeColors(isDarkMode);
 
   const handleProjectPress = (projectId: string) => {
     const project = savedProjects.find((p) => p.id === projectId);
@@ -52,7 +57,7 @@ export default function SavedProjectsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View style={{ backgroundColor: theme.background }} className="flex-1">
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
         <View className="flex-row items-center px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
@@ -66,9 +71,9 @@ export default function SavedProjectsScreen() {
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {savedProjects.length === 0 ? (
             <View className="flex-1 items-center justify-center px-6 py-20">
-              <Ionicons name="bookmark-outline" size={80} color="#D1D5DB" />
-              <Text className="text-xl font-semibold text-gray-400 mt-6 mb-2">{t.savedProjects.noProjects}</Text>
-              <Text className="text-base text-gray-400 text-center">
+              <Ionicons name="bookmark-outline" size={80} color={theme.border} />
+              <Text style={{ color: theme.textSecondary }} className="text-xl font-semibold mt-6 mb-2">{t.savedProjects.noProjects}</Text>
+              <Text style={{ color: theme.textSecondary }} className="text-base text-center">
                 {t.savedProjects.noProjectsDescription}
               </Text>
               <Pressable
@@ -87,7 +92,7 @@ export default function SavedProjectsScreen() {
             </View>
           ) : (
             <View className="px-4 py-6">
-              <Text className="text-sm text-gray-600 mb-4">
+              <Text style={{ color: theme.textSecondary }} className="text-sm mb-4">
                 {savedProjects.length} {savedProjects.length === 1 ? t.savedProjects.projectSaved : t.savedProjects.projectsSaved}
               </Text>
 
@@ -95,25 +100,27 @@ export default function SavedProjectsScreen() {
                 <Pressable
                   key={project.id}
                   onPress={() => handleProjectPress(project.id)}
-                  className="bg-white rounded-xl border-2 border-gray-200 mb-4 overflow-hidden"
                   style={{
+                    backgroundColor: theme.card,
+                    borderColor: theme.cardBorder,
                     shadowColor: "#000",
                     shadowOffset: { width: 0, height: 2 },
                     shadowOpacity: 0.1,
                     shadowRadius: 3,
                     elevation: 3,
                   }}
+                  className="rounded-xl border-2 mb-4 overflow-hidden"
                 >
                   <View className="p-4">
                     <View className="flex-row items-start justify-between mb-2">
-                      <Text className="text-xl font-bold text-gray-800 flex-1 mr-2">{project.name}</Text>
+                      <Text style={{ color: theme.text }} className="text-xl font-bold flex-1 mr-2">{project.name}</Text>
                       <View className="flex-row">
                         <Pressable
                           onPress={() => handleShare(project.id)}
                           className="p-2"
                           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                         >
-                          <Ionicons name="share-outline" size={20} color="#666" />
+                          <Ionicons name="share-outline" size={20} color={theme.textSecondary} />
                         </Pressable>
                         <Pressable
                           onPress={() => handleRemove(project.id)}
@@ -129,35 +136,35 @@ export default function SavedProjectsScreen() {
                       <View className="px-3 py-1 rounded-full mr-2" style={{ backgroundColor: difficultyColors[project.difficulty] }}>
                         <Text className="text-xs font-semibold text-white uppercase">{project.difficulty}</Text>
                       </View>
-                      <View className="bg-gray-200 px-3 py-1 rounded-full mr-2">
-                        <Text className="text-xs text-gray-700 capitalize">{project.category}</Text>
+                      <View style={{ backgroundColor: theme.backgroundSecondary }} className="px-3 py-1 rounded-full mr-2">
+                        <Text style={{ color: theme.textSecondary }} className="text-xs capitalize">{project.category}</Text>
                       </View>
                       {project.estimatedTime && (
-                        <View className="flex-row items-center bg-gray-100 px-2 py-1 rounded-full">
-                          <Ionicons name="time-outline" size={12} color="#666" />
-                          <Text className="text-xs text-gray-700 ml-1">{project.estimatedTime}</Text>
+                        <View style={{ backgroundColor: theme.backgroundTertiary }} className="flex-row items-center px-2 py-1 rounded-full">
+                          <Ionicons name="time-outline" size={12} color={theme.textSecondary} />
+                          <Text style={{ color: theme.textSecondary }} className="text-xs ml-1">{project.estimatedTime}</Text>
                         </View>
                       )}
                     </View>
 
-                    <Text className="text-sm text-gray-600 mb-3" numberOfLines={2}>
+                    <Text style={{ color: theme.textSecondary }} className="text-sm mb-3" numberOfLines={2}>
                       {project.description}
                     </Text>
 
-                    <View className="flex-row items-center justify-between pt-3 border-t border-gray-200">
+                    <View style={{ borderTopColor: theme.border }} className="flex-row items-center justify-between pt-3 border-t">
                       <View className="flex-row items-center">
                         <Ionicons name="cube-outline" size={16} color="#7CB342" />
-                        <Text className="text-sm text-gray-600 ml-1">
+                        <Text style={{ color: theme.textSecondary }} className="text-sm ml-1">
                           {project.materials.length} {t.savedProjects.materials}
                         </Text>
                       </View>
                       <View className="flex-row items-center">
                         <Ionicons name="list-outline" size={16} color="#7CB342" />
-                        <Text className="text-sm text-gray-600 ml-1">
+                        <Text style={{ color: theme.textSecondary }} className="text-sm ml-1">
                           {project.steps.length} {t.savedProjects.steps}
                         </Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                      <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
                     </View>
                   </View>
                 </Pressable>

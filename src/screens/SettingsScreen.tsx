@@ -12,6 +12,7 @@ import { useUserStore } from "../state/userStore";
 import { MinecraftEdition } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -31,6 +32,8 @@ export default function SettingsScreen() {
   const username = useUserStore((s) => s.username);
   const favorites = useUserStore((s) => s.favorites);
 
+  const theme = getThemeColors(isDarkMode);
+
   const handleEditionChange = (edition: MinecraftEdition) => {
     setMinecraftEdition(edition);
   };
@@ -44,7 +47,7 @@ export default function SettingsScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View style={{ backgroundColor: theme.background }} className="flex-1">
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
@@ -59,22 +62,26 @@ export default function SettingsScreen() {
 
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {/* Language Selection */}
-          <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.language}</Text>
-            <Text className="text-sm text-gray-600 mb-4">
+          <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+            <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.language}</Text>
+            <Text style={{ color: theme.textSecondary }} className="text-sm mb-4">
               {t.settings.languageDescription}
             </Text>
 
             <Pressable
               onPress={() => handleLanguageChange("en")}
-              className={`flex-row items-center justify-between p-4 rounded-xl mb-3 border-2 ${language === "en" ? "border-[#7CB342] bg-[#7CB342]/10" : "border-gray-200 bg-white"}`}
+              style={{
+                backgroundColor: language === "en" ? "#7CB342" + "1A" : theme.card,
+                borderColor: language === "en" ? "#7CB342" : theme.cardBorder
+              }}
+              className="flex-row items-center justify-between p-4 rounded-xl mb-3 border-2"
             >
               <View className="flex-row items-center flex-1">
-                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${language === "en" ? "border-[#7CB342]" : "border-gray-300"}`}>
+                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${language === "en" ? "border-[#7CB342]" : ""}`} style={{ borderColor: language === "en" ? "#7CB342" : theme.border }}>
                   {language === "en" && <View className="w-3 h-3 rounded-full bg-[#7CB342]" />}
                 </View>
                 <View>
-                  <Text className={`text-base font-semibold ${language === "en" ? "text-[#7CB342]" : "text-gray-800"}`}>
+                  <Text style={{ color: language === "en" ? "#7CB342" : theme.text }} className="text-base font-semibold">
                     {t.settings.english}
                   </Text>
                 </View>
@@ -84,14 +91,18 @@ export default function SettingsScreen() {
 
             <Pressable
               onPress={() => handleLanguageChange("de")}
-              className={`flex-row items-center justify-between p-4 rounded-xl border-2 ${language === "de" ? "border-[#7CB342] bg-[#7CB342]/10" : "border-gray-200 bg-white"}`}
+              style={{
+                backgroundColor: language === "de" ? "#7CB342" + "1A" : theme.card,
+                borderColor: language === "de" ? "#7CB342" : theme.cardBorder
+              }}
+              className="flex-row items-center justify-between p-4 rounded-xl border-2"
             >
               <View className="flex-row items-center flex-1">
-                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${language === "de" ? "border-[#7CB342]" : "border-gray-300"}`}>
+                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3`} style={{ borderColor: language === "de" ? "#7CB342" : theme.border }}>
                   {language === "de" && <View className="w-3 h-3 rounded-full bg-[#7CB342]" />}
                 </View>
                 <View>
-                  <Text className={`text-base font-semibold ${language === "de" ? "text-[#7CB342]" : "text-gray-800"}`}>
+                  <Text style={{ color: language === "de" ? "#7CB342" : theme.text }} className="text-base font-semibold">
                     {t.settings.german}
                   </Text>
                 </View>
@@ -101,25 +112,29 @@ export default function SettingsScreen() {
           </View>
 
           {/* Minecraft Edition */}
-          <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.minecraftEdition}</Text>
-            <Text className="text-sm text-gray-600 mb-4">
+          <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+            <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.minecraftEdition}</Text>
+            <Text style={{ color: theme.textSecondary }} className="text-sm mb-4">
               {t.settings.editionDescription}
             </Text>
 
             <Pressable
               onPress={() => handleEditionChange("java")}
-              className={`flex-row items-center justify-between p-4 rounded-xl mb-3 border-2 ${minecraftEdition === "java" ? "border-[#8B4513] bg-[#8B4513]/10" : "border-gray-200 bg-white"}`}
+              style={{
+                backgroundColor: minecraftEdition === "java" ? "#8B4513" + "1A" : theme.card,
+                borderColor: minecraftEdition === "java" ? "#8B4513" : theme.cardBorder
+              }}
+              className="flex-row items-center justify-between p-4 rounded-xl mb-3 border-2"
             >
               <View className="flex-row items-center flex-1">
-                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${minecraftEdition === "java" ? "border-[#8B4513]" : "border-gray-300"}`}>
+                <View className="w-6 h-6 rounded-full border-2 items-center justify-center mr-3" style={{ borderColor: minecraftEdition === "java" ? "#8B4513" : theme.border }}>
                   {minecraftEdition === "java" && <View className="w-3 h-3 rounded-full bg-[#8B4513]" />}
                 </View>
                 <View>
-                  <Text className={`text-base font-semibold ${minecraftEdition === "java" ? "text-[#8B4513]" : "text-gray-800"}`}>
+                  <Text style={{ color: minecraftEdition === "java" ? "#8B4513" : theme.text }} className="text-base font-semibold">
                     {t.settings.javaEdition}
                   </Text>
-                  <Text className="text-sm text-gray-600">{t.settings.javaDescription}</Text>
+                  <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.javaDescription}</Text>
                 </View>
               </View>
               {minecraftEdition === "java" && <Ionicons name="checkmark-circle" size={24} color="#8B4513" />}
@@ -127,17 +142,21 @@ export default function SettingsScreen() {
 
             <Pressable
               onPress={() => handleEditionChange("bedrock")}
-              className={`flex-row items-center justify-between p-4 rounded-xl border-2 ${minecraftEdition === "bedrock" ? "border-[#2196F3] bg-[#2196F3]/10" : "border-gray-200 bg-white"}`}
+              style={{
+                backgroundColor: minecraftEdition === "bedrock" ? "#2196F3" + "1A" : theme.card,
+                borderColor: minecraftEdition === "bedrock" ? "#2196F3" : theme.cardBorder
+              }}
+              className="flex-row items-center justify-between p-4 rounded-xl border-2"
             >
               <View className="flex-row items-center flex-1">
-                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${minecraftEdition === "bedrock" ? "border-[#2196F3]" : "border-gray-300"}`}>
+                <View className="w-6 h-6 rounded-full border-2 items-center justify-center mr-3" style={{ borderColor: minecraftEdition === "bedrock" ? "#2196F3" : theme.border }}>
                   {minecraftEdition === "bedrock" && <View className="w-3 h-3 rounded-full bg-[#2196F3]" />}
                 </View>
                 <View>
-                  <Text className={`text-base font-semibold ${minecraftEdition === "bedrock" ? "text-[#2196F3]" : "text-gray-800"}`}>
+                  <Text style={{ color: minecraftEdition === "bedrock" ? "#2196F3" : theme.text }} className="text-base font-semibold">
                     {t.settings.bedrockEdition}
                   </Text>
-                  <Text className="text-sm text-gray-600">{t.settings.bedrockDescription}</Text>
+                  <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.bedrockDescription}</Text>
                 </View>
               </View>
               {minecraftEdition === "bedrock" && <Ionicons name="checkmark-circle" size={24} color="#2196F3" />}
@@ -145,16 +164,16 @@ export default function SettingsScreen() {
           </View>
 
           {/* Appearance */}
-          <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.appearance}</Text>
+          <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+            <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.appearance}</Text>
 
-            <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
+            <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl border-2 p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1">
                   <Ionicons name={isDarkMode ? "moon" : "sunny"} size={24} color={isDarkMode ? "#7C3AED" : "#F59E0B"} />
                   <View className="ml-3">
-                    <Text className="text-base font-semibold text-gray-800">{t.settings.darkMode}</Text>
-                    <Text className="text-sm text-gray-600">
+                    <Text style={{ color: theme.text }} className="text-base font-semibold">{t.settings.darkMode}</Text>
+                    <Text style={{ color: theme.textSecondary }} className="text-sm">
                       {isDarkMode ? t.settings.darkModeEnabled : t.settings.lightModeEnabled}
                     </Text>
                   </View>
@@ -171,8 +190,8 @@ export default function SettingsScreen() {
 
           {/* User Profile */}
           {username && (
-            <View className="px-6 py-6 border-b border-gray-200">
-              <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.userProfile}</Text>
+            <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+              <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.userProfile}</Text>
 
               <View className="bg-blue-50 rounded-xl border-2 border-blue-200 p-4">
                 <View className="flex-row items-center mb-2">
@@ -180,7 +199,7 @@ export default function SettingsScreen() {
                     <Ionicons name="person" size={20} color="white" />
                   </View>
                   <View className="ml-3">
-                    <Text className="text-sm text-gray-600">{t.settings.username}</Text>
+                    <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.username}</Text>
                     <Text className="text-lg font-bold text-blue-700">{username}</Text>
                   </View>
                 </View>
@@ -190,33 +209,33 @@ export default function SettingsScreen() {
 
           {/* Favorites */}
           {favorites.length > 0 && (
-            <View className="px-6 py-6 border-b border-gray-200">
-              <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.favorites}</Text>
+            <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+              <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.favorites}</Text>
 
-              <View className="bg-gray-50 rounded-xl p-4">
+              <View style={{ backgroundColor: theme.backgroundSecondary }} className="rounded-xl p-4">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center">
                     <Ionicons name="star" size={20} color="#F59E0B" />
-                    <Text className="text-sm text-gray-600 ml-2">{t.settings.favoritedItems}</Text>
+                    <Text style={{ color: theme.textSecondary }} className="text-sm ml-2">{t.settings.favoritedItems}</Text>
                   </View>
-                  <Text className="text-base font-semibold text-gray-800">{favorites.length}</Text>
+                  <Text style={{ color: theme.text }} className="text-base font-semibold">{favorites.length}</Text>
                 </View>
               </View>
             </View>
           )}
 
           {/* App Data */}
-          <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.appData}</Text>
+          <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
+            <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.appData}</Text>
 
-            <View className="bg-gray-50 rounded-xl p-4 mb-4">
+            <View style={{ backgroundColor: theme.backgroundSecondary }} className="rounded-xl p-4 mb-4">
               <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-sm text-gray-600">{t.settings.savedProjects}</Text>
-                <Text className="text-base font-semibold text-gray-800">{savedProjects.length}</Text>
+                <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.savedProjects}</Text>
+                <Text style={{ color: theme.text }} className="text-base font-semibold">{savedProjects.length}</Text>
               </View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-sm text-gray-600">{t.settings.recentSearches}</Text>
-                <Text className="text-base font-semibold text-gray-800">{recentSearches.length}</Text>
+                <Text style={{ color: theme.textSecondary }} className="text-sm">{t.settings.recentSearches}</Text>
+                <Text style={{ color: theme.text }} className="text-base font-semibold">{recentSearches.length}</Text>
               </View>
             </View>
 
@@ -236,25 +255,25 @@ export default function SettingsScreen() {
 
           {/* About */}
           <View className="px-6 py-6">
-            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.about}</Text>
+            <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.about}</Text>
 
             <View className="bg-[#7CB342]/10 rounded-xl p-4 border-2 border-[#7CB342]/20">
               <View className="items-center mb-4">
                 <Text className="text-3xl font-bold text-[#7CB342] mb-1">{t.onboarding.title}</Text>
                 <View className="w-24 h-1 bg-[#7CB342] rounded-full" />
               </View>
-              <Text className="text-sm text-gray-700 text-center leading-6 mb-4">
+              <Text style={{ color: theme.text }} className="text-sm text-center leading-6 mb-4">
                 {t.settings.aboutDescription}
               </Text>
               <View className="items-center">
-                <Text className="text-xs text-gray-500">{t.settings.version} 1.0.0</Text>
+                <Text style={{ color: theme.textMuted }} className="text-xs">{t.settings.version} 1.0.0</Text>
               </View>
             </View>
 
             <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mt-4">
               <View className="flex-row items-start">
                 <Ionicons name="information-circle" size={20} color="#F59E0B" />
-                <Text className="text-xs text-gray-600 ml-2 flex-1 leading-5">
+                <Text style={{ color: theme.textSecondary }} className="text-xs ml-2 flex-1 leading-5">
                   {t.settings.disclaimer}
                 </Text>
               </View>

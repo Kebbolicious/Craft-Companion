@@ -14,6 +14,7 @@ import { useCommunityStore } from "../state/communityStore";
 import { getCraftingRecipe } from "../api/minecraft-service";
 import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
+import { getThemeColors } from "../utils/theme";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ProjectDetailRouteProp = RouteProp<RootStackParamList, "ProjectDetail">;
@@ -38,6 +39,7 @@ export default function ProjectDetailScreen() {
   const username = useUserStore((s) => s.username);
   const registerUsername = useUserStore((s) => s.registerUsername);
   const isUsernameTaken = useUserStore((s) => s.isUsernameTaken);
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
 
   const tips = useCommunityStore((s) => s.getTipsForProject(project.id));
   const addTip = useCommunityStore((s) => s.addTip);
@@ -45,6 +47,7 @@ export default function ProjectDetailScreen() {
 
   const isSaved = savedProjects.some((p) => p.id === project.id);
   const buildProgress = getProgress(project.id);
+  const theme = getThemeColors(isDarkMode);
 
   const [isUsernameModalVisible, setIsUsernameModalVisible] = useState(false);
   const [usernameInput, setUsernameInput] = useState("");
@@ -171,17 +174,18 @@ export default function ProjectDetailScreen() {
 
     return (
       <View className="items-center mb-6">
-        {!isMini && <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.craftingPattern}</Text>}
-        <View className="bg-gray-200 p-4 rounded-xl border-4 border-gray-300">
+        {!isMini && <Text style={{ color: theme.text }} className="text-lg font-semibold mb-3">{t.craftingTable.craftingPattern}</Text>}
+        <View style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }} className="p-4 rounded-xl border-4">
           {currentRecipe.pattern.map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row">
               {row.map((cell, cellIndex) => (
                 <View
                   key={`${rowIndex}-${cellIndex}`}
-                  className={`${cellSize} border-2 border-gray-400 bg-white items-center justify-center m-1`}
+                  style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }}
+                  className={`${cellSize} border-2 items-center justify-center m-1`}
                 >
                   {cell && cell !== "null" && (
-                    <Text className={`${textSize} text-center text-gray-700`} numberOfLines={2}>
+                    <Text style={{ color: theme.text }} className={`${textSize} text-center`} numberOfLines={2}>
                       {cell}
                     </Text>
                   )}
@@ -203,7 +207,7 @@ export default function ProjectDetailScreen() {
   const renderNestedRecipeModal = () => {
     return (
       <Modal visible={isNestedModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsNestedModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
           {/* Modal Header */}
           <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
             <Text className="text-xl font-bold text-white flex-1">{t.craftingTable.recipeDetails}</Text>
@@ -216,28 +220,29 @@ export default function ProjectDetailScreen() {
             {isLoadingNested ? (
               <View className="py-12 items-center">
                 <ActivityIndicator size="large" color="#7CB342" />
-                <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+                <Text style={{ color: theme.textSecondary }} className="mt-4">{t.common.loading}</Text>
               </View>
             ) : nestedRecipe ? (
-              <View className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
-                <Text className="text-2xl font-bold text-gray-800 mb-4 text-center">{nestedRecipe.name}</Text>
+              <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl border-2 p-6 mb-6">
+                <Text style={{ color: theme.text }} className="text-2xl font-bold mb-4 text-center">{nestedRecipe.name}</Text>
 
                 {renderCraftingGrid(nestedRecipe, true)}
 
                 {/* Materials */}
                 {nestedRecipe.materials.length > 0 && (
                   <View className="mb-4">
-                    <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.materialsNeeded}</Text>
-                    <View className="bg-gray-50 rounded-lg p-4">
+                    <Text style={{ color: theme.text }} className="text-lg font-semibold mb-3">{t.craftingTable.materialsNeeded}</Text>
+                    <View style={{ backgroundColor: theme.backgroundSecondary }} className="rounded-lg p-4">
                       {nestedRecipe.materials.map((material, index) => (
                         <Pressable
                           key={material.id}
                           onPress={() => handleMaterialPress(material.name)}
-                          className={`flex-row items-center justify-between py-2 ${index < nestedRecipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                          style={{ borderBottomColor: theme.border }}
+                          className={`flex-row items-center justify-between py-2 ${index < nestedRecipe.materials.length - 1 ? "border-b" : ""}`}
                         >
                           <View className="flex-row items-center flex-1">
                             <Ionicons name="search" size={16} color="#7CB342" />
-                            <Text className="text-base text-gray-800 ml-2">{material.name}</Text>
+                            <Text style={{ color: theme.text }} className="text-base ml-2">{material.name}</Text>
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>
@@ -245,13 +250,13 @@ export default function ProjectDetailScreen() {
                         </Pressable>
                       ))}
                     </View>
-                    <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
+                    <Text style={{ color: theme.textMuted }} className="text-xs mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
                   </View>
                 )}
 
                 {/* Description */}
                 <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
-                  <Text className="text-gray-700 leading-6">{nestedRecipe.description}</Text>
+                  <Text style={{ color: theme.textSecondary }} className="leading-6">{nestedRecipe.description}</Text>
                 </View>
 
                 {/* Where to Find */}
@@ -260,8 +265,8 @@ export default function ProjectDetailScreen() {
                     <View className="flex-row items-start">
                       <Ionicons name="location" size={18} color="#7CB342" />
                       <View className="ml-2 flex-1">
-                        <Text className="text-sm font-semibold text-gray-800 mb-1">{t.craftingTable.whereToFind}</Text>
-                        <Text className="text-sm text-gray-700 leading-5">{nestedRecipe.whereToFind}</Text>
+                        <Text style={{ color: theme.text }} className="text-sm font-semibold mb-1">{t.craftingTable.whereToFind}</Text>
+                        <Text style={{ color: theme.textSecondary }} className="text-sm leading-5">{nestedRecipe.whereToFind}</Text>
                       </View>
                     </View>
                   </View>
@@ -285,19 +290,19 @@ export default function ProjectDetailScreen() {
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View style={{ backgroundColor: theme.background }} className="flex-1">
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-gray-200">
+        <View style={{ borderBottomColor: theme.border }} className="flex-row items-center justify-between px-4 py-3 border-b">
           <Pressable onPress={() => navigation.goBack()} className="p-2">
-            <Ionicons name="arrow-back" size={24} color="#000" />
+            <Ionicons name="arrow-back" size={24} color={theme.text} />
           </Pressable>
           <View className="flex-row">
             <Pressable onPress={handleShare} className="p-2 mr-2">
-              <Ionicons name="share-outline" size={24} color="#000" />
+              <Ionicons name="share-outline" size={24} color={theme.text} />
             </Pressable>
             <Pressable onPress={toggleSave} className="p-2">
-              <Ionicons name={isSaved ? "bookmark" : "bookmark-outline"} size={24} color={isSaved ? "#FF9800" : "#000"} />
+              <Ionicons name={isSaved ? "bookmark" : "bookmark-outline"} size={24} color={isSaved ? "#FF9800" : theme.text} />
             </Pressable>
           </View>
         </View>
@@ -329,15 +334,16 @@ export default function ProjectDetailScreen() {
           </View>
 
           {/* Materials Section */}
-          <View className="px-6 py-6 bg-gray-50 border-b-4 border-[#8B4513]">
-            <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.materialsNeeded}</Text>
-            <View className="bg-white rounded-xl p-4 border-2 border-gray-200">
+          <View style={{ backgroundColor: theme.backgroundSecondary, borderBottomColor: "#8B4513" }} className="px-6 py-6 border-b-4">
+            <Text style={{ color: theme.text }} className="text-2xl font-bold mb-4">{t.projectDetail.materialsNeeded}</Text>
+            <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-4 border-2">
               {project.materials.map((material, index) => {
                 const isChecked = buildProgress?.checkedMaterials.includes(material.id) || false;
                 return (
                   <View
                     key={material.id}
-                    className={`flex-row items-center justify-between py-3 ${index < project.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                    style={{ borderBottomColor: theme.border }}
+                    className={`flex-row items-center justify-between py-3 ${index < project.materials.length - 1 ? "border-b" : ""}`}
                   >
                     <Pressable
                       onPress={() => toggleMaterial(project.id, material.id)}
@@ -346,12 +352,13 @@ export default function ProjectDetailScreen() {
                       <Pressable
                         onPress={() => toggleMaterial(project.id, material.id)}
                         className={`w-6 h-6 rounded border-2 items-center justify-center mr-3 ${
-                          isChecked ? "bg-[#7CB342] border-[#7CB342]" : "bg-white border-gray-300"
+                          isChecked ? "bg-[#7CB342] border-[#7CB342]" : ""
                         }`}
+                        style={{ backgroundColor: isChecked ? "#7CB342" : theme.card, borderColor: isChecked ? "#7CB342" : theme.border }}
                       >
                         {isChecked && <Ionicons name="checkmark" size={16} color="white" />}
                       </Pressable>
-                      <Text className={`text-base flex-1 ${isChecked ? "text-gray-400 line-through" : "text-gray-800"}`}>
+                      <Text style={{ color: isChecked ? theme.textMuted : theme.text }} className={`text-base flex-1 ${isChecked ? "line-through" : ""}`}>
                         {material.name}
                       </Text>
                     </Pressable>
@@ -365,12 +372,12 @@ export default function ProjectDetailScreen() {
                 );
               })}
             </View>
-            <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
+            <Text style={{ color: theme.textMuted }} className="text-xs mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
           </View>
 
           {/* Build Steps */}
           <View className="px-6 py-6">
-            <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.buildSteps}</Text>
+            <Text style={{ color: theme.text }} className="text-2xl font-bold mb-4">{t.projectDetail.buildSteps}</Text>
             {project.steps.map((step) => {
               const isExpanded = expandedSteps.has(step.id);
               const isCompleted = buildProgress?.completedSteps.includes(step.id) || false;
@@ -378,14 +385,16 @@ export default function ProjectDetailScreen() {
                 <View key={step.id} className="mb-4">
                   <Pressable
                     onPress={() => toggleStepExpanded(step.id)}
-                    className="bg-white rounded-xl border-2 border-gray-200 overflow-hidden"
                     style={{
+                      backgroundColor: theme.card,
+                      borderColor: theme.cardBorder,
                       shadowColor: "#000",
                       shadowOffset: { width: 0, height: 1 },
                       shadowOpacity: 0.1,
                       shadowRadius: 2,
                       elevation: 2,
                     }}
+                    className="rounded-xl border-2 overflow-hidden"
                   >
                     <View className={`flex-row items-center justify-between p-4 ${isCompleted ? "bg-gray-400" : "bg-[#8B4513]"}`}>
                       <Pressable
@@ -408,12 +417,12 @@ export default function ProjectDetailScreen() {
                     </View>
                     {isExpanded && (
                       <View className="p-4">
-                        <Text className="text-base text-gray-700 leading-6 mb-3">{step.description}</Text>
+                        <Text style={{ color: theme.textSecondary }} className="text-base leading-6 mb-3">{step.description}</Text>
                         {step.tip && (
                           <View className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded">
                             <View className="flex-row items-start">
                               <Ionicons name="bulb-outline" size={18} color="#F59E0B" />
-                              <Text className="text-sm text-gray-700 ml-2 flex-1">
+                              <Text style={{ color: theme.textSecondary }} className="text-sm ml-2 flex-1">
                                 <Text className="font-semibold">{t.projectDetail.tip}: </Text>
                                 {step.tip}
                               </Text>
@@ -431,7 +440,7 @@ export default function ProjectDetailScreen() {
           {/* Community Tips Section */}
           <View className="px-6 py-6 bg-blue-50">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-2xl font-bold text-gray-800">{t.communityTips.title}</Text>
+              <Text style={{ color: theme.text }} className="text-2xl font-bold">{t.communityTips.title}</Text>
               <Pressable onPress={handleAddTipPress} className="bg-blue-600 rounded-lg px-4 py-2">
                 <View className="flex-row items-center">
                   <Ionicons name="add" size={20} color="white" />
@@ -441,22 +450,24 @@ export default function ProjectDetailScreen() {
             </View>
 
             {tips.length === 0 ? (
-              <View className="bg-white rounded-xl p-6 border-2 border-gray-200">
-                <Text className="text-gray-600 text-center">{t.communityTips.noTips}</Text>
+              <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-6 border-2">
+                <Text style={{ color: theme.textSecondary }} className="text-center">{t.communityTips.noTips}</Text>
               </View>
             ) : (
               <View>
                 {tips.map((tip) => (
                   <View
                     key={tip.id}
-                    className="bg-white rounded-xl p-4 mb-3 border-2 border-blue-200"
                     style={{
+                      backgroundColor: theme.card,
+                      borderColor: "#BFDBFE",
                       shadowColor: "#000",
                       shadowOffset: { width: 0, height: 1 },
                       shadowOpacity: 0.1,
                       shadowRadius: 2,
                       elevation: 2,
                     }}
+                    className="rounded-xl p-4 mb-3 border-2"
                   >
                     <View className="flex-row items-start justify-between mb-2">
                       <View className="flex-row items-center flex-1">
@@ -471,7 +482,7 @@ export default function ProjectDetailScreen() {
                         </Pressable>
                       )}
                     </View>
-                    <Text className="text-base text-gray-700 leading-6">{tip.tip}</Text>
+                    <Text style={{ color: theme.text }} className="text-base leading-6">{tip.tip}</Text>
                   </View>
                 ))}
               </View>
@@ -488,7 +499,7 @@ export default function ProjectDetailScreen() {
 
       {/* Username Setup Modal */}
       <Modal visible={isUsernameModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsUsernameModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
             <Text className="text-xl font-bold text-white flex-1">{t.communityTips.chooseUsername}</Text>
             <Pressable onPress={() => setIsUsernameModalVisible(false)} className="p-2">
@@ -497,13 +508,14 @@ export default function ProjectDetailScreen() {
           </View>
 
           <View className="px-6 pt-8">
-            <Text className="text-lg text-gray-800 mb-2 font-semibold">{t.communityTips.createUsername}</Text>
-            <Text className="text-sm text-gray-600 mb-6">{t.communityTips.usernameDescription}</Text>
+            <Text style={{ color: theme.text }} className="text-lg mb-2 font-semibold">{t.communityTips.createUsername}</Text>
+            <Text style={{ color: theme.textSecondary }} className="text-sm mb-6">{t.communityTips.usernameDescription}</Text>
 
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-2"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
+              className="border-2 rounded-lg px-4 py-3 text-base mb-2"
               placeholder={t.communityTips.enterUsername}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={usernameInput}
               onChangeText={(text) => {
                 setUsernameInput(text);
@@ -529,7 +541,7 @@ export default function ProjectDetailScreen() {
 
       {/* Add Tip Modal */}
       <Modal visible={isTipModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsTipModalVisible(false)}>
-        <SafeAreaView className="flex-1 bg-white">
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
             <Text className="text-xl font-bold text-white flex-1">{t.communityTips.shareYourTip}</Text>
             <Pressable onPress={() => setIsTipModalVisible(false)} className="p-2">
@@ -538,11 +550,12 @@ export default function ProjectDetailScreen() {
           </View>
 
           <View className="px-6 pt-6">
-            <Text className="text-sm font-semibold text-gray-700 mb-2">{t.communityTips.yourTip}</Text>
+            <Text style={{ color: theme.textSecondary }} className="text-sm font-semibold mb-2">{t.communityTips.yourTip}</Text>
             <TextInput
-              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-6"
+              style={{ backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }}
+              className="border-2 rounded-lg px-4 py-3 text-base mb-6"
               placeholder={t.communityTips.tipPlaceholder}
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={theme.inputPlaceholder}
               value={newTipText}
               onChangeText={setNewTipText}
               multiline
