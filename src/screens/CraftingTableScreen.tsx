@@ -6,6 +6,7 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
+import { useLanguageStore } from "../state/languageStore";
 import { getCraftingRecipe } from "../api/minecraft-service";
 import { CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
@@ -16,6 +17,7 @@ export default function CraftingTableScreen() {
   const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
+  const language = useLanguageStore((s) => s.language);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +36,7 @@ export default function CraftingTableScreen() {
     setRecipe(null);
 
     try {
-      const recipeData = await getCraftingRecipe(searchQuery.trim(), minecraftEdition);
+      const recipeData = await getCraftingRecipe(searchQuery.trim(), minecraftEdition, language);
       setRecipe(recipeData);
       setSearchQuery("");
     } catch (err) {

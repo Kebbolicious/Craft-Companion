@@ -1,12 +1,25 @@
 import { getOpenAIChatResponse } from "./chat-service";
 import { Project, Difficulty, MinecraftEdition, CraftingRecipe } from "../types/minecraft";
+import { SupportedLanguage } from "../i18n";
+
+const getLanguageInstruction = (language: SupportedLanguage): string => {
+  if (language === "de") {
+    return "IMPORTANT: Respond in German. All item names, descriptions, instructions, and tips must be in German language.";
+  }
+  return "IMPORTANT: Respond in English. All item names, descriptions, instructions, and tips must be in English language.";
+};
 
 export const generateProjectInfo = async (
   projectName: string,
   difficulty: Difficulty,
-  edition: MinecraftEdition
+  edition: MinecraftEdition,
+  language: SupportedLanguage
 ): Promise<Project> => {
+  const languageInstruction = getLanguageInstruction(language);
+
   const prompt = `You are a Minecraft expert. Generate a detailed build guide for "${projectName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
 
 Difficulty: ${difficulty}
 ${difficulty === "easy" ? "Focus on simple, beginner-friendly designs that are quick to build." : ""}
@@ -15,20 +28,21 @@ ${difficulty === "hard" ? "Design an advanced, highly efficient build with compl
 
 Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
 {
-  "name": "project name",
+  "name": "project name ${language === "de" ? "(in German)" : "(in English)"}",
   "category": "farm" or "house" or "redstone" or "other",
-  "description": "brief description",
-  "materials": [{"id": "unique-id", "name": "item name", "quantity": number}],
-  "steps": [{"id": "step-id", "stepNumber": number, "title": "step title", "description": "detailed instruction", "tip": "helpful tip"}],
-  "estimatedTime": "time estimate",
-  "efficiency": "efficiency description if applicable"
+  "description": "brief description ${language === "de" ? "(in German)" : "(in English)"}",
+  "materials": [{"id": "unique-id", "name": "item name ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
+  "steps": [{"id": "step-id", "stepNumber": number, "title": "step title ${language === "de" ? "(in German)" : "(in English)"}", "description": "detailed instruction ${language === "de" ? "(in German)" : "(in English)"}", "tip": "helpful tip ${language === "de" ? "(in German)" : "(in English)"}"}],
+  "estimatedTime": "time estimate ${language === "de" ? "(in German)" : "(in English)"}",
+  "efficiency": "efficiency description if applicable ${language === "de" ? "(in German)" : "(in English)"}"
 }
 
 Important:
 - For ${edition}, ensure all blocks and mechanics work in this edition
 - Be specific about quantities and placement
 - Include 5-10 detailed steps
-- Keep it practical and buildable`;
+- Keep it practical and buildable
+- ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including item names like 'Eisen' instead of 'Iron', 'Stein' instead of 'Stone', etc." : "ALL TEXT MUST BE IN ENGLISH"}`;
 
   try {
     const response = await getOpenAIChatResponse(prompt);
@@ -64,19 +78,28 @@ Important:
   }
 };
 
-export const getCraftingRecipe = async (itemName: string, edition: MinecraftEdition): Promise<CraftingRecipe> => {
+export const getCraftingRecipe = async (
+  itemName: string,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Promise<CraftingRecipe> => {
+  const languageInstruction = getLanguageInstruction(language);
+
   const prompt = `You are a Minecraft crafting expert. Provide the crafting recipe for "${itemName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
 
 Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
 {
-  "name": "item name",
-  "materials": [{"id": "unique-id", "name": "material name", "quantity": number}],
+  "name": "item name ${language === "de" ? "(in German)" : "(in English)"}",
+  "materials": [{"id": "unique-id", "name": "material name ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
   "pattern": [["item or null", "item or null", "item or null"], ["item or null", "item or null", "item or null"], ["item or null", "item or null", "item or null"]],
-  "description": "brief crafting instruction"
+  "description": "brief crafting instruction ${language === "de" ? "(in German)" : "(in English)"}"
 }
 
 The pattern represents a 3x3 crafting grid. Use null for empty slots.
-If this is not a craftable item, set pattern to null and explain in description.`;
+If this is not a craftable item, set pattern to null and explain in description.
+${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all material names like 'Holzbretter' instead of 'Wooden Planks', 'Eisenbarren' instead of 'Iron Ingot', etc." : "ALL TEXT MUST BE IN ENGLISH"}`;
 
   try {
     const response = await getOpenAIChatResponse(prompt);

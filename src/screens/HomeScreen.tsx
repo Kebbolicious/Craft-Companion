@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { useProjectsStore } from "../state/projectsStore";
+import { useLanguageStore } from "../state/languageStore";
 import { Difficulty, MinecraftEdition } from "../types/minecraft";
 import { generateProjectInfo } from "../api/minecraft-service";
 import { useTranslation } from "../hooks/useTranslation";
@@ -17,6 +18,7 @@ export default function HomeScreen() {
   const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
+  const language = useLanguageStore((s) => s.language);
   const recentSearches = useProjectsStore((s) => s.recentSearches);
   const addRecentSearch = useProjectsStore((s) => s.addRecentSearch);
 
@@ -36,7 +38,7 @@ export default function HomeScreen() {
     setError(null);
 
     try {
-      const project = await generateProjectInfo(searchQuery.trim(), selectedDifficulty, minecraftEdition);
+      const project = await generateProjectInfo(searchQuery.trim(), selectedDifficulty, minecraftEdition, language);
       addRecentSearch(searchQuery.trim());
       setSearchQuery("");
       navigation.navigate("ProjectDetail", { project });

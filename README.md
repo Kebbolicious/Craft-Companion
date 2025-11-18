@@ -110,12 +110,18 @@ The app supports multiple languages with:
 - Automatic device language detection on first launch
 - Manual language selection in Settings
 - Complete translation coverage across all screens
+- **AI-generated content in the selected language** - All build guides, crafting recipes, material names, instructions, and tips are generated in your chosen language
 - Type-safe translation keys using TypeScript
 - Easy to add new languages by creating new translation files
 
 Currently supported languages:
 - English (en)
 - German (de)
+
+When generating build guides or crafting recipes, the AI will:
+- Use Minecraft item names in the selected language (e.g., "Eisenbarren" instead of "Iron Ingot" in German)
+- Provide all instructions, descriptions, and tips in the selected language
+- Maintain accuracy for the selected Minecraft edition
 
 ### Difficulty Levels
 - **Easy**: Simple, beginner-friendly builds that are quick to construct
