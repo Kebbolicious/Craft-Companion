@@ -18,5 +18,6 @@ export const getGrokClient = () => {
   return new OpenAI({
     apiKey: apiKey,
     baseURL: "https://api.x.ai/v1",
+    dangerouslyAllowBrowser: true,
   });
 };
