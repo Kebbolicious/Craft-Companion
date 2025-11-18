@@ -424,8 +424,8 @@ export default function ProjectDetailScreen() {
                       >
                         <Ionicons name="search" size={20} color="#7CB342" />
                       </Pressable>
-                      <View className="bg-[#7CB342] rounded-full px-3 py-1 ml-2">
-                        <Text className="text-white font-semibold">{material.quantity}</Text>
+                      <View className="bg-[#7CB342] rounded-full px-3 py-1 ml-2" style={{ minWidth: 40 }}>
+                        <Text className="text-white font-semibold text-center">{material.quantity}</Text>
                       </View>
                     </View>
                   </View>
