@@ -207,6 +207,105 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Second Row */}
+                <View className="flex-row mb-3">
+                  <Pressable
+                    onPress={() => navigation.navigate("EnchantmentTable")}
+                    className="flex-1 bg-purple-800 rounded-xl p-4 mr-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="star" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Enchantment Table</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => navigation.navigate("SmithingTable")}
+                    className="flex-1 bg-gray-700 rounded-xl p-4 ml-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="hammer" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Smithing Table</Text>
+                  </Pressable>
+                </View>
+
+                {/* Third Row */}
+                <View className="flex-row mb-3">
+                  <Pressable
+                    onPress={() => navigation.navigate("MaterialCalculator")}
+                    className="flex-1 bg-[#7CB342] rounded-xl p-4 mr-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="calculator" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Calculator</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => navigation.navigate("BiomeFinder")}
+                    className="flex-1 bg-green-600 rounded-xl p-4 ml-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="globe" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Biome Finder</Text>
+                  </Pressable>
+                </View>
+
+                {/* Fourth Row */}
+                <View className="flex-row mb-3">
+                  <Pressable
+                    onPress={() => navigation.navigate("QuickReference")}
+                    className="flex-1 bg-indigo-600 rounded-xl p-4 mr-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="book" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Quick Reference</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => navigation.navigate("Timers")}
+                    className="flex-1 bg-blue-600 rounded-xl p-4 ml-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="timer" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">Timers</Text>
+                  </Pressable>
+                </View>
+
+                {/* Fifth Row */}
                 <View className="flex-row">
                   <Pressable
                     onPress={() => navigation.navigate("SavedProjects")}

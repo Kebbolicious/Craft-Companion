@@ -73,3 +73,88 @@ export interface ProjectSearchResult {
   projects: Project[];
   timestamp: number;
 }
+
+// Community Tip Interface
+export interface CommunityTip {
+  id: string;
+  projectId: string;
+  username: string;
+  tip: string;
+  createdAt: number;
+}
+
+// Build Progress Interface
+export interface BuildProgress {
+  projectId: string;
+  completedSteps: string[]; // step IDs
+  checkedMaterials: string[]; // material IDs
+  startedAt: number;
+  lastUpdated: number;
+}
+
+// Enchantment Interface
+export interface Enchantment {
+  id: string;
+  name: string;
+  maxLevel: number;
+  applicableTo: string[];
+  description: string;
+  conflictsWith?: string[];
+  treasureOnly?: boolean;
+}
+
+// Enchantment Recipe Interface
+export interface EnchantmentRecipe {
+  id: string;
+  itemName: string;
+  enchantments: Enchantment[];
+  materials: Material[];
+  minBookshelvesNeeded: number;
+  description: string;
+}
+
+// Smithing Recipe Interface
+export interface SmithingRecipe {
+  id: string;
+  name: string;
+  template: string;
+  base: string;
+  addition: string;
+  result: string;
+  materials: Material[];
+  description: string;
+}
+
+// Biome Guide Interface
+export interface BiomeGuide {
+  id: string;
+  biomeName: string;
+  description: string;
+  resources: string[];
+  structures: string[];
+  mobs: string[];
+  howToFind: string;
+}
+
+// Timer/Reminder Interface
+export interface BuildTimer {
+  id: string;
+  projectId?: string;
+  title: string;
+  description: string;
+  duration: number; // in seconds
+  startTime: number;
+  completed: boolean;
+}
+
+// Quick Reference Card Types
+export type QuickRefCardType = "potion" | "enchantment" | "block";
+
+export interface QuickRefCard {
+  id: string;
+  type: QuickRefCardType;
+  title: string;
+  description: string;
+  effect?: string;
+  details: { [key: string]: string };
+}

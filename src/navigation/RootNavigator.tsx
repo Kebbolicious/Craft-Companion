@@ -11,6 +11,12 @@ import CraftingTableScreen from "../screens/CraftingTableScreen";
 import BrewingStandScreen from "../screens/BrewingStandScreen";
 import SavedProjectsScreen from "../screens/SavedProjectsScreen";
 import SettingsScreen from "../screens/SettingsScreen";
+import EnchantmentTableScreen from "../screens/EnchantmentTableScreen";
+import SmithingTableScreen from "../screens/SmithingTableScreen";
+import MaterialCalculatorScreen from "../screens/MaterialCalculatorScreen";
+import BiomeFinderScreen from "../screens/BiomeFinderScreen";
+import QuickReferenceScreen from "../screens/QuickReferenceScreen";
+import TimersScreen from "../screens/TimersScreen";
 
 export type RootStackParamList = {
   Home: undefined;
@@ -18,6 +24,12 @@ export type RootStackParamList = {
   ProjectDetail: { project: Project };
   CraftingTable: undefined;
   BrewingStand: undefined;
+  EnchantmentTable: undefined;
+  SmithingTable: undefined;
+  MaterialCalculator: undefined;
+  BiomeFinder: undefined;
+  QuickReference: undefined;
+  Timers: undefined;
   SavedProjects: undefined;
   Settings: undefined;
 };
@@ -40,6 +52,12 @@ export default function RootNavigator() {
       <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} />
       <Stack.Screen name="CraftingTable" component={CraftingTableScreen} />
       <Stack.Screen name="BrewingStand" component={BrewingStandScreen} />
+      <Stack.Screen name="EnchantmentTable" component={EnchantmentTableScreen} />
+      <Stack.Screen name="SmithingTable" component={SmithingTableScreen} />
+      <Stack.Screen name="MaterialCalculator" component={MaterialCalculatorScreen} />
+      <Stack.Screen name="BiomeFinder" component={BiomeFinderScreen} />
+      <Stack.Screen name="QuickReference" component={QuickReferenceScreen} />
+      <Stack.Screen name="Timers" component={TimersScreen} />
       <Stack.Screen name="SavedProjects" component={SavedProjectsScreen} />
       <Stack.Screen
         name="Settings"

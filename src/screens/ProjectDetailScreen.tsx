@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, Share, Modal, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, Pressable, Share, Modal, ActivityIndicator, TextInput, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -8,8 +8,11 @@ import { RootStackParamList } from "../navigation/RootNavigator";
 import { useProjectsStore } from "../state/projectsStore";
 import { useAppStore } from "../state/appStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useProgressStore } from "../state/progressStore";
+import { useUserStore } from "../state/userStore";
+import { useCommunityStore } from "../state/communityStore";
 import { getCraftingRecipe } from "../api/minecraft-service";
-import { Project, CraftingRecipe } from "../types/minecraft";
+import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -27,7 +30,31 @@ export default function ProjectDetailScreen() {
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const language = useLanguageStore((s) => s.language);
 
+  const getProgress = useProgressStore((s) => s.getProgress);
+  const toggleStepProgress = useProgressStore((s) => s.toggleStep);
+  const toggleMaterial = useProgressStore((s) => s.toggleMaterial);
+  const initializeProgress = useProgressStore((s) => s.initializeProgress);
+
+  const username = useUserStore((s) => s.username);
+  const registerUsername = useUserStore((s) => s.registerUsername);
+  const isUsernameTaken = useUserStore((s) => s.isUsernameTaken);
+
+  const tips = useCommunityStore((s) => s.getTipsForProject(project.id));
+  const addTip = useCommunityStore((s) => s.addTip);
+  const deleteTip = useCommunityStore((s) => s.deleteTip);
+
   const isSaved = savedProjects.some((p) => p.id === project.id);
+  const buildProgress = getProgress(project.id);
+
+  const [isUsernameModalVisible, setIsUsernameModalVisible] = useState(false);
+  const [usernameInput, setUsernameInput] = useState("");
+  const [usernameError, setUsernameError] = useState("");
+  const [isTipModalVisible, setIsTipModalVisible] = useState(false);
+  const [newTipText, setNewTipText] = useState("");
+
+  React.useEffect(() => {
+    initializeProgress(project.id);
+  }, [project.id]);
   const [expandedSteps, setExpandedSteps] = useState<Set<string>>(new Set([project.steps[0]?.id]));
   const [nestedRecipe, setNestedRecipe] = useState<CraftingRecipe | null>(null);
   const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
@@ -41,7 +68,7 @@ export default function ProjectDetailScreen() {
     }
   };
 
-  const toggleStep = (stepId: string) => {
+  const toggleStepExpanded = (stepId: string) => {
     setExpandedSteps((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(stepId)) {
@@ -81,6 +108,56 @@ export default function ProjectDetailScreen() {
       });
     } catch (error) {
       console.error("Error sharing:", error);
+    }
+  };
+
+  const handleAddTipPress = () => {
+    if (!username) {
+      setIsUsernameModalVisible(true);
+    } else {
+      setIsTipModalVisible(true);
+    }
+  };
+
+  const handleUsernameSubmit = () => {
+    if (!usernameInput.trim()) {
+      setUsernameError("Username cannot be empty");
+      return;
+    }
+
+    if (isUsernameTaken(usernameInput.trim())) {
+      setUsernameError("This username is already taken");
+      return;
+    }
+
+    const success = registerUsername(usernameInput.trim());
+    if (success) {
+      setUsernameError("");
+      setUsernameInput("");
+      setIsUsernameModalVisible(false);
+      setIsTipModalVisible(true);
+    }
+  };
+
+  const handleSubmitTip = () => {
+    if (!newTipText.trim() || !username) return;
+
+    const newTip: CommunityTip = {
+      id: `tip-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      projectId: project.id,
+      username,
+      tip: newTipText.trim(),
+      createdAt: Date.now(),
+    };
+
+    addTip(newTip);
+    setNewTipText("");
+    setIsTipModalVisible(false);
+  };
+
+  const handleDeleteTip = (tipId: string, tipUsername: string) => {
+    if (tipUsername === username) {
+      deleteTip(tipId);
     }
   };
 
@@ -255,21 +332,38 @@ export default function ProjectDetailScreen() {
           <View className="px-6 py-6 bg-gray-50 border-b-4 border-[#8B4513]">
             <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.materialsNeeded}</Text>
             <View className="bg-white rounded-xl p-4 border-2 border-gray-200">
-              {project.materials.map((material, index) => (
-                <Pressable
-                  key={material.id}
-                  onPress={() => handleMaterialPress(material.name)}
-                  className={`flex-row items-center justify-between py-3 ${index < project.materials.length - 1 ? "border-b border-gray-200" : ""}`}
-                >
-                  <View className="flex-row items-center flex-1">
-                    <Ionicons name="search" size={16} color="#7CB342" />
-                    <Text className="text-base text-gray-800 ml-2 flex-1">{material.name}</Text>
+              {project.materials.map((material, index) => {
+                const isChecked = buildProgress?.checkedMaterials.includes(material.id) || false;
+                return (
+                  <View
+                    key={material.id}
+                    className={`flex-row items-center justify-between py-3 ${index < project.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                  >
+                    <Pressable
+                      onPress={() => toggleMaterial(project.id, material.id)}
+                      className="flex-row items-center flex-1"
+                    >
+                      <Pressable
+                        onPress={() => toggleMaterial(project.id, material.id)}
+                        className={`w-6 h-6 rounded border-2 items-center justify-center mr-3 ${
+                          isChecked ? "bg-[#7CB342] border-[#7CB342]" : "bg-white border-gray-300"
+                        }`}
+                      >
+                        {isChecked && <Ionicons name="checkmark" size={16} color="white" />}
+                      </Pressable>
+                      <Text className={`text-base flex-1 ${isChecked ? "text-gray-400 line-through" : "text-gray-800"}`}>
+                        {material.name}
+                      </Text>
+                    </Pressable>
+                    <Pressable onPress={() => handleMaterialPress(material.name)} className="flex-row items-center ml-2">
+                      <Ionicons name="search" size={16} color="#7CB342" />
+                      <View className="bg-[#7CB342] rounded-full px-3 py-1 ml-2">
+                        <Text className="text-white font-semibold">{material.quantity}</Text>
+                      </View>
+                    </Pressable>
                   </View>
-                  <View className="bg-[#7CB342] rounded-full px-3 py-1">
-                    <Text className="text-white font-semibold">{material.quantity}</Text>
-                  </View>
-                </Pressable>
-              ))}
+                );
+              })}
             </View>
             <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
           </View>
@@ -279,10 +373,11 @@ export default function ProjectDetailScreen() {
             <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.buildSteps}</Text>
             {project.steps.map((step) => {
               const isExpanded = expandedSteps.has(step.id);
+              const isCompleted = buildProgress?.completedSteps.includes(step.id) || false;
               return (
                 <View key={step.id} className="mb-4">
                   <Pressable
-                    onPress={() => toggleStep(step.id)}
+                    onPress={() => toggleStepExpanded(step.id)}
                     className="bg-white rounded-xl border-2 border-gray-200 overflow-hidden"
                     style={{
                       shadowColor: "#000",
@@ -292,12 +387,22 @@ export default function ProjectDetailScreen() {
                       elevation: 2,
                     }}
                   >
-                    <View className="flex-row items-center justify-between p-4 bg-[#8B4513]">
+                    <View className={`flex-row items-center justify-between p-4 ${isCompleted ? "bg-gray-400" : "bg-[#8B4513]"}`}>
+                      <Pressable
+                        onPress={() => toggleStepProgress(project.id, step.id)}
+                        className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${
+                          isCompleted ? "bg-white border-white" : "bg-[#8B4513] border-white"
+                        }`}
+                      >
+                        {isCompleted && <Ionicons name="checkmark" size={16} color="#7CB342" />}
+                      </Pressable>
                       <View className="flex-row items-center flex-1">
                         <View className="w-8 h-8 rounded-full bg-white items-center justify-center mr-3">
                           <Text className="font-bold text-[#8B4513]">{step.stepNumber}</Text>
                         </View>
-                        <Text className="text-lg font-semibold text-white flex-1">{step.title}</Text>
+                        <Text className={`text-lg font-semibold flex-1 ${isCompleted ? "text-gray-200 line-through" : "text-white"}`}>
+                          {step.title}
+                        </Text>
                       </View>
                       <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={24} color="white" />
                     </View>
@@ -323,6 +428,56 @@ export default function ProjectDetailScreen() {
             })}
           </View>
 
+          {/* Community Tips Section */}
+          <View className="px-6 py-6 bg-blue-50">
+            <View className="flex-row items-center justify-between mb-4">
+              <Text className="text-2xl font-bold text-gray-800">Community Tips</Text>
+              <Pressable onPress={handleAddTipPress} className="bg-blue-600 rounded-lg px-4 py-2">
+                <View className="flex-row items-center">
+                  <Ionicons name="add" size={20} color="white" />
+                  <Text className="text-white font-semibold ml-1">Add Tip</Text>
+                </View>
+              </Pressable>
+            </View>
+
+            {tips.length === 0 ? (
+              <View className="bg-white rounded-xl p-6 border-2 border-gray-200">
+                <Text className="text-gray-600 text-center">No tips yet. Be the first to share your experience!</Text>
+              </View>
+            ) : (
+              <View>
+                {tips.map((tip) => (
+                  <View
+                    key={tip.id}
+                    className="bg-white rounded-xl p-4 mb-3 border-2 border-blue-200"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 1 },
+                      shadowOpacity: 0.1,
+                      shadowRadius: 2,
+                      elevation: 2,
+                    }}
+                  >
+                    <View className="flex-row items-start justify-between mb-2">
+                      <View className="flex-row items-center flex-1">
+                        <View className="w-8 h-8 bg-blue-100 rounded-full items-center justify-center">
+                          <Ionicons name="person" size={16} color="#2563EB" />
+                        </View>
+                        <Text className="text-sm font-semibold text-blue-700 ml-2">{tip.username}</Text>
+                      </View>
+                      {tip.username === username && (
+                        <Pressable onPress={() => handleDeleteTip(tip.id, tip.username)} className="p-1">
+                          <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                        </Pressable>
+                      )}
+                    </View>
+                    <Text className="text-base text-gray-700 leading-6">{tip.tip}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+
           {/* Bottom Padding */}
           <View className="h-8" />
         </ScrollView>
@@ -330,6 +485,82 @@ export default function ProjectDetailScreen() {
 
       {/* Nested Recipe Modal */}
       {renderNestedRecipeModal()}
+
+      {/* Username Setup Modal */}
+      <Modal visible={isUsernameModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsUsernameModalVisible(false)}>
+        <SafeAreaView className="flex-1 bg-white">
+          <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
+            <Text className="text-xl font-bold text-white flex-1">Choose Username</Text>
+            <Pressable onPress={() => setIsUsernameModalVisible(false)} className="p-2">
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          <View className="px-6 pt-8">
+            <Text className="text-lg text-gray-800 mb-2 font-semibold">Create a username to share tips</Text>
+            <Text className="text-sm text-gray-600 mb-6">Your username will be visible to other users when you share tips.</Text>
+
+            <TextInput
+              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-2"
+              placeholder="Enter username..."
+              placeholderTextColor="#9CA3AF"
+              value={usernameInput}
+              onChangeText={(text) => {
+                setUsernameInput(text);
+                setUsernameError("");
+              }}
+              autoFocus
+            />
+
+            {usernameError ? (
+              <Text className="text-red-600 text-sm mb-4">{usernameError}</Text>
+            ) : null}
+
+            <Pressable
+              onPress={handleUsernameSubmit}
+              className="bg-blue-600 rounded-lg p-4 items-center"
+              disabled={!usernameInput.trim()}
+            >
+              <Text className="text-white font-bold text-lg">Set Username</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      </Modal>
+
+      {/* Add Tip Modal */}
+      <Modal visible={isTipModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsTipModalVisible(false)}>
+        <SafeAreaView className="flex-1 bg-white">
+          <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
+            <Text className="text-xl font-bold text-white flex-1">Share Your Tip</Text>
+            <Pressable onPress={() => setIsTipModalVisible(false)} className="p-2">
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          <View className="px-6 pt-6">
+            <Text className="text-sm font-semibold text-gray-700 mb-2">Your Tip</Text>
+            <TextInput
+              className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-6"
+              placeholder="Share your experience, tips, or suggestions..."
+              placeholderTextColor="#9CA3AF"
+              value={newTipText}
+              onChangeText={setNewTipText}
+              multiline
+              numberOfLines={6}
+              textAlignVertical="top"
+              autoFocus
+            />
+
+            <Pressable
+              onPress={handleSubmitTip}
+              className="bg-blue-600 rounded-lg p-4 items-center"
+              disabled={!newTipText.trim()}
+            >
+              <Text className="text-white font-bold text-lg">Post Tip</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      </Modal>
     </View>
   );
 }

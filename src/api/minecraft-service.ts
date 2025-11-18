@@ -1,5 +1,5 @@
 import { getOpenAIChatResponse } from "./chat-service";
-import { Project, Difficulty, MinecraftEdition, CraftingRecipe, BrewingRecipe } from "../types/minecraft";
+import { Project, Difficulty, MinecraftEdition, CraftingRecipe, BrewingRecipe, EnchantmentRecipe, SmithingRecipe, BiomeGuide } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
 
 const getLanguageInstruction = (language: SupportedLanguage): string => {
@@ -211,5 +211,161 @@ ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all item and ingred
   } catch (error) {
     console.error("Error getting brewing recipe:", error);
     throw new Error("Failed to get brewing recipe. Please try again.");
+  }
+};
+
+export const getEnchantmentInfo = async (
+  itemName: string,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Promise<EnchantmentRecipe> => {
+  const languageInstruction = getLanguageInstruction(language);
+
+  const prompt = `You are a Minecraft enchanting expert. Provide detailed enchantment information for "${itemName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
+
+Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
+{
+  "itemName": "item name ${language === "de" ? "(in German)" : "(in English)"}",
+  "enchantments": [
+    {
+      "id": "unique-id",
+      "name": "enchantment name ${language === "de" ? "(in German)" : "(in English)"}",
+      "maxLevel": number,
+      "applicableTo": ["list of items"],
+      "description": "what it does ${language === "de" ? "(in German)" : "(in English)"}",
+      "conflictsWith": ["conflicting enchantments"] or null,
+      "treasureOnly": boolean
+    }
+  ],
+  "materials": [{"id": "unique-id", "name": "material ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
+  "minBookshelvesNeeded": number (0-15),
+  "description": "general enchanting info ${language === "de" ? "(in German)" : "(in English)"}"
+}
+
+Include materials needed for enchanting (lapis, bookshelves, anvil if combining books, etc.)`;
+
+  try {
+    const response = await getOpenAIChatResponse(prompt);
+    const content = response.content.trim();
+    let jsonStr = content;
+    if (content.startsWith("```")) {
+      jsonStr = content.replace(/```json?\n?/g, "").replace(/```\n?$/g, "").trim();
+    }
+
+    const enchantData = JSON.parse(jsonStr);
+
+    const recipe: EnchantmentRecipe = {
+      id: `enchant-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      itemName: enchantData.itemName || itemName,
+      enchantments: enchantData.enchantments || [],
+      materials: enchantData.materials || [],
+      minBookshelvesNeeded: enchantData.minBookshelvesNeeded || 0,
+      description: enchantData.description || "",
+    };
+
+    return recipe;
+  } catch (error) {
+    console.error("Error getting enchantment info:", error);
+    throw new Error("Failed to get enchantment information. Please try again.");
+  }
+};
+
+export const getSmithingRecipe = async (
+  itemName: string,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Promise<SmithingRecipe> => {
+  const languageInstruction = getLanguageInstruction(language);
+
+  const prompt = `You are a Minecraft smithing expert. Provide the smithing table recipe for "${itemName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
+
+Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
+{
+  "name": "result item ${language === "de" ? "(in German)" : "(in English)"}",
+  "template": "smithing template ${language === "de" ? "(in German)" : "(in English)"}",
+  "base": "base item ${language === "de" ? "(in German)" : "(in English)"}",
+  "addition": "addition material ${language === "de" ? "(in German)" : "(in English)"}",
+  "result": "result description ${language === "de" ? "(in German)" : "(in English)"}",
+  "materials": [{"id": "unique-id", "name": "material ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
+  "description": "how to use ${language === "de" ? "(in German)" : "(in English)"}"
+}`;
+
+  try {
+    const response = await getOpenAIChatResponse(prompt);
+    const content = response.content.trim();
+    let jsonStr = content;
+    if (content.startsWith("```")) {
+      jsonStr = content.replace(/```json?\n?/g, "").replace(/```\n?$/g, "").trim();
+    }
+
+    const smithingData = JSON.parse(jsonStr);
+
+    const recipe: SmithingRecipe = {
+      id: `smithing-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      name: smithingData.name || itemName,
+      template: smithingData.template || "",
+      base: smithingData.base || "",
+      addition: smithingData.addition || "",
+      result: smithingData.result || "",
+      materials: smithingData.materials || [],
+      description: smithingData.description || "",
+    };
+
+    return recipe;
+  } catch (error) {
+    console.error("Error getting smithing recipe:", error);
+    throw new Error("Failed to get smithing recipe. Please try again.");
+  }
+};
+
+export const getBiomeGuide = async (
+  biomeName: string,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Promise<BiomeGuide> => {
+  const languageInstruction = getLanguageInstruction(language);
+
+  const prompt = `You are a Minecraft biome expert. Provide detailed information about the "${biomeName}" biome in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
+
+${languageInstruction}
+
+Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
+{
+  "biomeName": "biome name ${language === "de" ? "(in German)" : "(in English)"}",
+  "description": "detailed description ${language === "de" ? "(in German)" : "(in English)"}",
+  "resources": ["list", "of", "unique", "resources"],
+  "structures": ["list", "of", "structures"],
+  "mobs": ["list", "of", "mobs"],
+  "howToFind": "detailed guide on finding this biome ${language === "de" ? "(in German)" : "(in English)"}"
+}`;
+
+  try {
+    const response = await getOpenAIChatResponse(prompt);
+    const content = response.content.trim();
+    let jsonStr = content;
+    if (content.startsWith("```")) {
+      jsonStr = content.replace(/```json?\n?/g, "").replace(/```\n?$/g, "").trim();
+    }
+
+    const biomeData = JSON.parse(jsonStr);
+
+    const guide: BiomeGuide = {
+      id: `biome-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      biomeName: biomeData.biomeName || biomeName,
+      description: biomeData.description || "",
+      resources: biomeData.resources || [],
+      structures: biomeData.structures || [],
+      mobs: biomeData.mobs || [],
+      howToFind: biomeData.howToFind || "",
+    };
+
+    return guide;
+  } catch (error) {
+    console.error("Error getting biome guide:", error);
+    throw new Error("Failed to get biome information. Please try again.");
   }
 };

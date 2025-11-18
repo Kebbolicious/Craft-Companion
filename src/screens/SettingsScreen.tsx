@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, ScrollView, Pressable } from "react-native";
+import { View, Text, ScrollView, Pressable, Switch } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -8,6 +8,7 @@ import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { useProjectsStore } from "../state/projectsStore";
 import { useLanguageStore } from "../state/languageStore";
+import { useUserStore } from "../state/userStore";
 import { MinecraftEdition } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
 import { useTranslation } from "../hooks/useTranslation";
@@ -24,6 +25,11 @@ export default function SettingsScreen() {
   const savedProjects = useProjectsStore((s) => s.savedProjects);
   const recentSearches = useProjectsStore((s) => s.recentSearches);
   const clearRecentSearches = useProjectsStore((s) => s.clearRecentSearches);
+
+  const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const toggleDarkMode = useUserStore((s) => s.toggleDarkMode);
+  const username = useUserStore((s) => s.username);
+  const favorites = useUserStore((s) => s.favorites);
 
   const handleEditionChange = (edition: MinecraftEdition) => {
     setMinecraftEdition(edition);
@@ -137,6 +143,67 @@ export default function SettingsScreen() {
               {minecraftEdition === "bedrock" && <Ionicons name="checkmark-circle" size={24} color="#2196F3" />}
             </Pressable>
           </View>
+
+          {/* Appearance */}
+          <View className="px-6 py-6 border-b border-gray-200">
+            <Text className="text-lg font-bold text-gray-800 mb-4">Appearance</Text>
+
+            <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center flex-1">
+                  <Ionicons name={isDarkMode ? "moon" : "sunny"} size={24} color={isDarkMode ? "#7C3AED" : "#F59E0B"} />
+                  <View className="ml-3">
+                    <Text className="text-base font-semibold text-gray-800">Dark Mode</Text>
+                    <Text className="text-sm text-gray-600">
+                      {isDarkMode ? "Dark theme enabled" : "Light theme enabled"}
+                    </Text>
+                  </View>
+                </View>
+                <Switch
+                  value={isDarkMode}
+                  onValueChange={toggleDarkMode}
+                  trackColor={{ false: "#D1D5DB", true: "#7CB342" }}
+                  thumbColor={isDarkMode ? "#FFFFFF" : "#F3F4F6"}
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* User Profile */}
+          {username && (
+            <View className="px-6 py-6 border-b border-gray-200">
+              <Text className="text-lg font-bold text-gray-800 mb-4">User Profile</Text>
+
+              <View className="bg-blue-50 rounded-xl border-2 border-blue-200 p-4">
+                <View className="flex-row items-center mb-2">
+                  <View className="w-10 h-10 bg-blue-600 rounded-full items-center justify-center">
+                    <Ionicons name="person" size={20} color="white" />
+                  </View>
+                  <View className="ml-3">
+                    <Text className="text-sm text-gray-600">Username</Text>
+                    <Text className="text-lg font-bold text-blue-700">{username}</Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Favorites */}
+          {favorites.length > 0 && (
+            <View className="px-6 py-6 border-b border-gray-200">
+              <Text className="text-lg font-bold text-gray-800 mb-4">Favorites</Text>
+
+              <View className="bg-gray-50 rounded-xl p-4">
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center">
+                    <Ionicons name="star" size={20} color="#F59E0B" />
+                    <Text className="text-sm text-gray-600 ml-2">Favorited Items</Text>
+                  </View>
+                  <Text className="text-base font-semibold text-gray-800">{favorites.length}</Text>
+                </View>
+              </View>
+            </View>
+          )}
 
           {/* App Data */}
           <View className="px-6 py-6 border-b border-gray-200">

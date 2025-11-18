@@ -4,7 +4,7 @@ Your ultimate building guide for every Minecraft adventure!
 
 ## Overview
 
-Craft Companion is a mobile app built with React Native and Expo that helps Minecraft players build amazing projects. Whether you're building farms, houses, or complex redstone contraptions, Craft Companion uses AI to generate detailed build guides tailored to your skill level and Minecraft edition.
+Craft Companion is a comprehensive mobile app built with React Native and Expo that helps Minecraft players build amazing projects. Whether you're building farms, houses, redstone contraptions, enchanting gear, or exploring biomes, Craft Companion uses AI to provide detailed guides tailored to your skill level and Minecraft edition.
 
 ## Features
 
@@ -13,6 +13,7 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - Automatically detects device language
 - Manual language switching in Settings
 - All content fully localized
+- AI-generated content in the selected language
 
 ### 🎮 Edition-Specific Content
 - Choose between Java Edition or Bedrock Edition
@@ -25,7 +26,8 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - Get detailed step-by-step instructions
 - View complete materials list with quantities
 - See helpful tips for each build step
-- **Interactive material recipes**: Tap on any material with a search icon to see how to craft it
+- **Build Progress Tracker**: Check off materials and steps as you complete them
+- **Interactive material recipes**: Tap on any material to see how to craft it
 - **Deep recipe exploration**: Navigate through nested crafting recipes infinitely
 
 ### 📚 Crafting Table
@@ -34,40 +36,104 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - Complete materials list
 - Edition-specific recipes
 - **Nested recipe exploration**: Tap on any material to view its crafting recipe
-- **Smart fuzzy search**: Get suggestions for similar items when search doesn't match exactly
-- **Infinite recipe depth**: Explore nested recipes as deep as needed to find all base materials
+- **Smart fuzzy search**: Get suggestions for similar items when search doesn match exactly
+- **Infinite recipe depth**: Explore nested recipes as deep as needed
 
 ### 🧪 Brewing Stand
 - Look up brewing recipes for any Minecraft potion
 - Visual brewing stand showing ingredient and base potion
-- Complete materials list including all required ingredients
+- Complete materials list
 - Edition-specific brewing recipes
-- **Nested ingredient recipes**: Tap on any ingredient to see how to craft or obtain it
-- **Smart fuzzy search**: Get suggestions for similar potions when search doesn't match exactly
-- **Potion effects**: See detailed effects and durations for each potion
-- **Brewing time**: Know exactly how long each potion takes to brew
-- **Where to find**: Get location info for hard-to-find brewing ingredients
+- **Nested ingredient recipes**: Tap on ingredients to see how to craft or obtain them
+- **Smart fuzzy search**: Get suggestions for similar potions
+- **Potion effects**: See detailed effects and durations
+- **Brewing time**: Know exactly how long each potion takes
+- **Where to find**: Get location info for hard-to-find ingredients
+
+### ✨ Enchantment Table
+- Search for any item to see available enchantments
+- View all possible enchantments with max levels
+- See enchantment effects and descriptions
+- Treasure enchantment indicators
+- Conflicting enchantment warnings
+- Materials needed (lapis, bookshelves, etc.)
+- Minimum bookshelves required for enchanting
+
+### 🔨 Smithing Table
+- Look up netherite upgrades and armor trims
+- Visual smithing table interface showing template, base, and addition
+- Complete materials list for upgrades
+- Edition-specific smithing recipes
+
+### 🧮 Material Calculator
+- Add multiple materials with quantities
+- Calculate total materials needed for large builds
+- Adjust quantities with +/- buttons
+- Perfect for planning multi-build projects
+- Clear and intuitive interface
+
+### 🌲 Biome Finder
+- Search for any biome in Minecraft
+- Detailed biome descriptions
+- Unique resources found in each biome
+- Structures that spawn in the biome
+- Mobs that spawn in the biome
+- **How to Find**: Detailed guide on locating the biome
+
+### 📖 Quick Reference
+- Swipeable reference cards for potions, enchantments, and blocks
+- Quick access to common information
+- Visual cards with icons and effects
+- Perfect for quick lookups during gameplay
+
+### ⏱️ Build Timers & Reminders
+- Set timers for farms, crops, or any time-based activities
+- Track multiple timers simultaneously
+- Get notified when timers expire
+- Add descriptions to remember what each timer is for
+- Mark timers as complete or delete them
+
+### 👥 Community Tips
+- Share your tips and experiences on build projects
+- **Unique Username System**: Create a username that's checked for availability
+- Add personal notes to saved projects
+- View tips from other users
+- Delete your own tips
+- Community-driven knowledge sharing
+
+### 🌙 Dark Mode
+- Toggle between light and dark themes
+- Easy on the eyes for nighttime building
+- Accessible from Settings
+
+### ⭐ Favorites System
+- Star your favorite recipes and items
+- Quick access to frequently used content
+- View favorite count in Settings
 
 ### 💾 Save & Share
 - Save your favorite projects for quick access
 - Share build guides with friends
 - View all saved projects in one place
+- Build progress is saved automatically
 
 ### ⚙️ Settings
 - Switch between English and German languages
 - Switch between Java and Bedrock editions
-- View app statistics (saved projects, searches)
+- View app statistics (saved projects, searches, favorites)
 - Clear recent search history
+- View your username and profile
+- Toggle dark mode
 - Learn about the app
 
 ## Tech Stack
 
 - **Framework**: React Native 0.76.7 with Expo SDK 53
-- **Navigation**: React Navigation (Native Stack, Bottom Tabs)
+- **Navigation**: React Navigation (Native Stack)
 - **State Management**: Zustand with AsyncStorage persistence
 - **Internationalization**: Custom i18n implementation with device locale detection
 - **Styling**: NativeWind (TailwindCSS for React Native)
-- **AI Integration**: OpenAI GPT-4o for generating build guides
+- **AI Integration**: OpenAI GPT-4o for generating guides and recipes
 - **Icons**: @expo/vector-icons (Ionicons)
 
 ## Project Structure
@@ -79,7 +145,7 @@ src/
 │   ├── minecraft-service.ts      # Minecraft-specific AI functions
 │   ├── openai.ts                 # OpenAI client
 │   └── grok.ts                   # Grok client
-├── components/                   # Reusable components (future)
+├── components/                   # Reusable components
 ├── hooks/
 │   └── useTranslation.ts         # i18n translation hook
 ├── i18n/
@@ -90,15 +156,26 @@ src/
 │   └── RootNavigator.tsx         # Main navigation stack
 ├── screens/
 │   ├── OnboardingScreen.tsx      # Edition selection splash screen
-│   ├── HomeScreen.tsx            # Main search screen
-│   ├── ProjectDetailScreen.tsx   # Build guide details
+│   ├── HomeScreen.tsx            # Main search screen with quick access
+│   ├── ProjectDetailScreen.tsx   # Build guide with progress tracking
 │   ├── CraftingTableScreen.tsx   # Recipe lookup
+│   ├── BrewingStandScreen.tsx    # Potion brewing recipes
+│   ├── EnchantmentTableScreen.tsx # Enchantment information
+│   ├── SmithingTableScreen.tsx   # Netherite upgrades and trims
+│   ├── MaterialCalculatorScreen.tsx # Material quantity calculator
+│   ├── BiomeFinderScreen.tsx     # Biome information and guides
+│   ├── QuickReferenceScreen.tsx  # Quick reference cards
+│   ├── TimersScreen.tsx          # Build timers and reminders
 │   ├── SavedProjectsScreen.tsx   # Saved builds library
 │   └── SettingsScreen.tsx        # App settings
 ├── state/
 │   ├── appStore.ts               # App-level state (edition, onboarding)
 │   ├── languageStore.ts          # Language preference state
-│   └── projectsStore.ts          # Projects state (saved, searches)
+│   ├── projectsStore.ts          # Projects state (saved, searches)
+│   ├── userStore.ts              # User preferences (username, favorites, dark mode)
+│   ├── communityStore.ts         # Community tips storage
+│   ├── progressStore.ts          # Build progress tracking
+│   └── timerStore.ts             # Timer management
 ├── types/
 │   ├── ai.ts                     # AI service types
 │   └── minecraft.ts              # Minecraft-specific types
@@ -115,10 +192,27 @@ The app uses OpenAI's GPT-4o model to generate detailed, edition-specific build 
 - Minecraft edition (Java vs Bedrock differences)
 - Practical buildability and accuracy
 
+### Build Progress Tracking
+- Check off materials as you gather them (with strikethrough)
+- Mark build steps as completed (with visual feedback)
+- Progress is saved automatically per project
+- Visual indicators for completed items
+
+### Community Tips System
+- Create a unique username (checked for duplicates)
+- Share tips on any saved project
+- View tips from other users
+- Delete your own tips
+- Stored locally per device (privacy-focused)
+
 ### State Management
 - **App Store**: Manages global app state (Minecraft edition, onboarding status)
 - **Language Store**: Manages language preference with device locale detection
 - **Projects Store**: Manages project-related data (saved projects, recent searches)
+- **User Store**: Manages user preferences (username, favorites, dark mode)
+- **Community Store**: Manages community tips
+- **Progress Store**: Tracks build progress for each project
+- **Timer Store**: Manages active and completed timers
 - All stores persist to AsyncStorage for data retention between sessions
 
 ### Internationalization (i18n)
@@ -126,18 +220,12 @@ The app supports multiple languages with:
 - Automatic device language detection on first launch
 - Manual language selection in Settings
 - Complete translation coverage across all screens
-- **AI-generated content in the selected language** - All build guides, crafting recipes, material names, instructions, and tips are generated in your chosen language
+- **AI-generated content in the selected language** - All guides, recipes, materials, and instructions are generated in your chosen language
 - Type-safe translation keys using TypeScript
-- Easy to add new languages by creating new translation files
 
 Currently supported languages:
 - English (en)
 - German (de)
-
-When generating build guides or crafting recipes, the AI will:
-- Use Minecraft item names in the selected language (e.g., "Eisenbarren" instead of "Iron Ingot" in German)
-- Provide all instructions, descriptions, and tips in the selected language
-- Maintain accuracy for the selected Minecraft edition
 
 ### Difficulty Levels
 - **Easy**: Simple, beginner-friendly builds that are quick to construct
@@ -150,26 +238,17 @@ The app respects the differences between Java and Bedrock editions:
 - Redstone mechanics
 - Mob behavior differences
 - Crafting recipe variations
+- Enchantment availability
 
 ## Design Philosophy
 
 The app follows a Minecraft-inspired design with:
 - **Green (#7CB342)**: Primary brand color (grass block inspired)
 - **Brown (#8B4513)**: Secondary color (wood/dirt inspired)
-- **Clean, blocky UI**: Inspired by Minecraft's aesthetic without copyright infringement
+- **Clean, blocky UI**: Inspired by Minecraft's aesthetic
 - **Intuitive navigation**: Easy to use for non-technical players
 - **Clear hierarchy**: Important information is always visible
-
-## Future Enhancements
-
-Potential features for future versions:
-- Image attachments for build steps
-- Community sharing of builds
-- Build progress tracking
-- Favorite materials quick reference
-- Video tutorial integration
-- Multiplayer build coordination
-- Custom texture pack support
+- **Dark Mode**: Optional dark theme for nighttime use
 
 ## Development Notes
 
@@ -193,5 +272,5 @@ This is an unofficial app and is not affiliated with Mojang or Microsoft.
 
 ---
 
-**Version**: 1.0.0
+**Version**: 2.0.0
 **Last Updated**: 2025
