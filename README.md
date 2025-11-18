@@ -31,6 +31,9 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - Visual crafting grid showing item placement
 - Complete materials list
 - Edition-specific recipes
+- **Nested recipe exploration**: Tap on any material to view its crafting recipe
+- **Smart fuzzy search**: Get suggestions for similar items when search doesn't match exactly
+- **Infinite recipe depth**: Explore nested recipes as deep as needed to find all base materials
 
 ### 💾 Save & Share
 - Save your favorite projects for quick access

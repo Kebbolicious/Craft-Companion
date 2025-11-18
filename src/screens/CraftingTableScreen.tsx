@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -23,9 +23,14 @@ export default function CraftingTableScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [recipe, setRecipe] = useState<CraftingRecipe | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nestedRecipe, setNestedRecipe] = useState<CraftingRecipe | null>(null);
+  const [isNestedModalVisible, setIsNestedModalVisible] = useState(false);
+  const [isLoadingNested, setIsLoadingNested] = useState(false);
 
-  const handleSearch = async () => {
-    if (!searchQuery.trim()) {
+  const handleSearch = async (itemName?: string) => {
+    const query = itemName || searchQuery.trim();
+
+    if (!query) {
       setError(t.craftingTable.errorEnterItem);
       return;
     }
@@ -36,9 +41,11 @@ export default function CraftingTableScreen() {
     setRecipe(null);
 
     try {
-      const recipeData = await getCraftingRecipe(searchQuery.trim(), minecraftEdition, language);
+      const recipeData = await getCraftingRecipe(query, minecraftEdition, language);
       setRecipe(recipeData);
-      setSearchQuery("");
+      if (!itemName) {
+        setSearchQuery("");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : t.common.error);
     } finally {
@@ -46,24 +53,48 @@ export default function CraftingTableScreen() {
     }
   };
 
-  const renderCraftingGrid = () => {
-    if (!recipe || !recipe.pattern) {
+  const handleMaterialPress = async (materialName: string) => {
+    setIsLoadingNested(true);
+    setIsNestedModalVisible(true);
+    setNestedRecipe(null);
+
+    try {
+      const nestedRecipeData = await getCraftingRecipe(materialName, minecraftEdition, language);
+      setNestedRecipe(nestedRecipeData);
+    } catch (err) {
+      console.error("Error loading nested recipe:", err);
+      setNestedRecipe(null);
+    } finally {
+      setIsLoadingNested(false);
+    }
+  };
+
+  const handleSuggestionPress = (suggestion: string) => {
+    setSearchQuery(suggestion);
+    handleSearch(suggestion);
+  };
+
+  const renderCraftingGrid = (currentRecipe: CraftingRecipe, isMini = false) => {
+    if (!currentRecipe || !currentRecipe.pattern) {
       return null;
     }
 
+    const cellSize = isMini ? "w-12 h-12" : "w-16 h-16";
+    const textSize = isMini ? "text-[10px]" : "text-xs";
+
     return (
       <View className="items-center mb-6">
-        <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.craftingPattern}</Text>
+        {!isMini && <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.craftingPattern}</Text>}
         <View className="bg-gray-200 p-4 rounded-xl border-4 border-gray-300">
-          {recipe.pattern.map((row, rowIndex) => (
+          {currentRecipe.pattern.map((row, rowIndex) => (
             <View key={rowIndex} className="flex-row">
               {row.map((cell, cellIndex) => (
                 <View
                   key={`${rowIndex}-${cellIndex}`}
-                  className="w-16 h-16 border-2 border-gray-400 bg-white items-center justify-center m-1"
+                  className={`${cellSize} border-2 border-gray-400 bg-white items-center justify-center m-1`}
                 >
                   {cell && cell !== "null" && (
-                    <Text className="text-xs text-center text-gray-700" numberOfLines={2}>
+                    <Text className={`${textSize} text-center text-gray-700`} numberOfLines={2}>
                       {cell}
                     </Text>
                   )}
@@ -73,12 +104,77 @@ export default function CraftingTableScreen() {
           ))}
         </View>
         <View className="flex-row items-center mt-4">
-          <Ionicons name="arrow-down" size={32} color="#7CB342" />
+          <Ionicons name="arrow-down" size={isMini ? 24 : 32} color="#7CB342" />
         </View>
         <View className="bg-[#7CB342] rounded-xl px-6 py-3 mt-2">
-          <Text className="text-white font-bold text-lg">{recipe.name}</Text>
+          <Text className={`text-white font-bold ${isMini ? "text-base" : "text-lg"}`}>{currentRecipe.name}</Text>
         </View>
       </View>
+    );
+  };
+
+  const renderNestedRecipeModal = () => {
+    return (
+      <Modal visible={isNestedModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsNestedModalVisible(false)}>
+        <SafeAreaView className="flex-1 bg-white">
+          {/* Modal Header */}
+          <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
+            <Text className="text-xl font-bold text-white flex-1">{t.craftingTable.recipeDetails}</Text>
+            <Pressable onPress={() => setIsNestedModalVisible(false)} className="p-2">
+              <Ionicons name="close" size={28} color="white" />
+            </Pressable>
+          </View>
+
+          <ScrollView className="flex-1 px-6 pt-6" showsVerticalScrollIndicator={false}>
+            {isLoadingNested ? (
+              <View className="py-12 items-center">
+                <ActivityIndicator size="large" color="#7CB342" />
+                <Text className="text-gray-600 mt-4">{t.common.loading}</Text>
+              </View>
+            ) : nestedRecipe ? (
+              <View className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
+                <Text className="text-2xl font-bold text-gray-800 mb-4 text-center">{nestedRecipe.name}</Text>
+
+                {renderCraftingGrid(nestedRecipe, true)}
+
+                {/* Materials */}
+                {nestedRecipe.materials.length > 0 && (
+                  <View className="mb-4">
+                    <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.materialsNeeded}</Text>
+                    <View className="bg-gray-50 rounded-lg p-4">
+                      {nestedRecipe.materials.map((material, index) => (
+                        <Pressable
+                          key={material.id}
+                          onPress={() => handleMaterialPress(material.name)}
+                          className={`flex-row items-center justify-between py-2 ${index < nestedRecipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
+                        >
+                          <View className="flex-row items-center flex-1">
+                            <Ionicons name="search" size={16} color="#7CB342" />
+                            <Text className="text-base text-gray-800 ml-2">{material.name}</Text>
+                          </View>
+                          <View className="bg-[#7CB342] rounded-full px-3 py-1">
+                            <Text className="text-white font-semibold">{material.quantity}</Text>
+                          </View>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
+                  </View>
+                )}
+
+                {/* Description */}
+                <View className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
+                  <Text className="text-gray-700 leading-6">{nestedRecipe.description}</Text>
+                </View>
+              </View>
+            ) : (
+              <View className="bg-red-100 border-2 border-red-300 rounded-lg p-4">
+                <Text className="text-red-700 text-center">{t.common.error}</Text>
+              </View>
+            )}
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
     );
   };
 
@@ -106,7 +202,7 @@ export default function CraftingTableScreen() {
                 placeholder={t.craftingTable.searchPlaceholder}
                 placeholderTextColor="#9CA3AF"
                 className="text-base text-gray-800"
-                onSubmitEditing={handleSearch}
+                onSubmitEditing={() => handleSearch()}
                 editable={!isLoading}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -114,7 +210,7 @@ export default function CraftingTableScreen() {
             </View>
 
             <Pressable
-              onPress={handleSearch}
+              onPress={() => handleSearch()}
               disabled={isLoading || !searchQuery.trim()}
               className={`py-4 rounded-xl mb-6 ${isLoading || !searchQuery.trim() ? "bg-gray-400" : "bg-[#8B4513]"}`}
               style={{
@@ -139,12 +235,42 @@ export default function CraftingTableScreen() {
               </View>
             )}
 
+            {/* Suggestions */}
+            {recipe?.suggestions && recipe.suggestions.length > 0 && (
+              <View className="mb-6">
+                <View className="bg-yellow-50 border-2 border-yellow-200 rounded-xl p-4 mb-3">
+                  <View className="flex-row items-start mb-2">
+                    <Ionicons name="bulb-outline" size={20} color="#F59E0B" />
+                    <Text className="text-gray-700 font-semibold ml-2">{t.craftingTable.similarItems}</Text>
+                  </View>
+                </View>
+                <View className="flex-row flex-wrap">
+                  {recipe.suggestions.map((suggestion, index) => (
+                    <Pressable
+                      key={index}
+                      onPress={() => handleSuggestionPress(suggestion)}
+                      className="bg-[#7CB342] rounded-full px-4 py-2 mr-2 mb-2"
+                      style={{
+                        shadowColor: "#000",
+                        shadowOffset: { width: 0, height: 1 },
+                        shadowOpacity: 0.2,
+                        shadowRadius: 2,
+                        elevation: 2,
+                      }}
+                    >
+                      <Text className="text-white font-semibold">{suggestion}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            )}
+
             {/* Recipe Display */}
             {recipe && (
               <View className="bg-white rounded-xl border-2 border-gray-200 p-6 mb-6">
                 <Text className="text-2xl font-bold text-gray-800 mb-4 text-center">{recipe.name}</Text>
 
-                {renderCraftingGrid()}
+                {renderCraftingGrid(recipe)}
 
                 {/* Materials */}
                 {recipe.materials.length > 0 && (
@@ -152,17 +278,22 @@ export default function CraftingTableScreen() {
                     <Text className="text-lg font-semibold text-gray-800 mb-3">{t.craftingTable.materialsNeeded}</Text>
                     <View className="bg-gray-50 rounded-lg p-4">
                       {recipe.materials.map((material, index) => (
-                        <View
+                        <Pressable
                           key={material.id}
+                          onPress={() => handleMaterialPress(material.name)}
                           className={`flex-row items-center justify-between py-2 ${index < recipe.materials.length - 1 ? "border-b border-gray-200" : ""}`}
                         >
-                          <Text className="text-base text-gray-800">{material.name}</Text>
+                          <View className="flex-row items-center flex-1">
+                            <Ionicons name="search" size={16} color="#7CB342" />
+                            <Text className="text-base text-gray-800 ml-2">{material.name}</Text>
+                          </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>
                           </View>
-                        </View>
+                        </Pressable>
                       ))}
                     </View>
+                    <Text className="text-xs text-gray-500 mt-2 text-center">{t.craftingTable.tapToViewRecipe}</Text>
                   </View>
                 )}
 
@@ -187,6 +318,9 @@ export default function CraftingTableScreen() {
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
+
+      {/* Nested Recipe Modal */}
+      {renderNestedRecipeModal()}
     </View>
   );
 }

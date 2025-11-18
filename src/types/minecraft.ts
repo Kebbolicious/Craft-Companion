@@ -22,6 +22,7 @@ export interface CraftingRecipe {
   materials: Material[];
   pattern?: string[][];
   description: string;
+  suggestions?: string[] | null;
 }
 
 // Build Step Interface

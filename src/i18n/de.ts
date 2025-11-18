@@ -49,6 +49,9 @@ export default {
     bedrockEdition: "Bedrock",
     edition: "Edition",
     errorEnterItem: "Bitte gib einen Gegenstandsnamen ein",
+    recipeDetails: "Rezeptdetails",
+    tapToViewRecipe: "Tippe auf ein Material, um sein Rezept anzuzeigen",
+    similarItems: "Ähnliche Gegenstände",
   },
 
   // Saved Projects Screen

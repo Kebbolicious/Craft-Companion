@@ -89,16 +89,23 @@ export const getCraftingRecipe = async (
 
 ${languageInstruction}
 
+IMPORTANT: If the item name is unclear or doesn't match a known Minecraft item exactly, try to find the closest matching item. For example:
+- "sticky pistons" → "Sticky Piston"
+- "iron tools" → suggest "Iron Pickaxe" or "Iron Sword"
+- Misspellings or partial names should match to the most likely item
+
 Return ONLY a valid JSON object (no markdown, no extra text) with this exact structure:
 {
   "name": "item name ${language === "de" ? "(in German)" : "(in English)"}",
   "materials": [{"id": "unique-id", "name": "material name ${language === "de" ? "(in German)" : "(in English)"}", "quantity": number}],
   "pattern": [["item or null", "item or null", "item or null"], ["item or null", "item or null", "item or null"], ["item or null", "item or null", "item or null"]],
-  "description": "brief crafting instruction ${language === "de" ? "(in German)" : "(in English)"}"
+  "description": "brief crafting instruction ${language === "de" ? "(in German)" : "(in English)"}",
+  "suggestions": ["similar item 1", "similar item 2", "similar item 3"] or null
 }
 
 The pattern represents a 3x3 crafting grid. Use null for empty slots.
 If this is not a craftable item, set pattern to null and explain in description.
+If the search query was ambiguous or you are not 100% sure this is the right item, include 2-4 alternative suggestions in the suggestions array.
 ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all material names like 'Holzbretter' instead of 'Wooden Planks', 'Eisenbarren' instead of 'Iron Ingot', etc." : "ALL TEXT MUST BE IN ENGLISH"}`;
 
   try {
@@ -119,6 +126,7 @@ ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all material names 
       materials: recipeData.materials || [],
       pattern: recipeData.pattern,
       description: recipeData.description || "",
+      suggestions: recipeData.suggestions || null,
     };
 
     return recipe;

@@ -49,6 +49,9 @@ export default {
     bedrockEdition: "Bedrock",
     edition: "Edition",
     errorEnterItem: "Please enter an item name",
+    recipeDetails: "Recipe Details",
+    tapToViewRecipe: "Tap any material to view its crafting recipe",
+    similarItems: "Similar Items",
   },
 
   // Saved Projects Screen
