@@ -81,7 +81,7 @@ const itemNameMappings: Record<string, string> = {
 
 /**
  * Get Minecraft item image URL with smart name matching
- * Uses minecraft-heads.net which provides reliable Minecraft item renders
+ * Uses minecraft-items.vercel.app which provides reliable Minecraft item renders
  */
 export function getMinecraftItemImageSmart(itemName: string): string {
   const normalizedName = normalizeItemName(itemName);
@@ -89,8 +89,9 @@ export function getMinecraftItemImageSmart(itemName: string): string {
   // Check if we have a direct mapping
   const mappedName = itemNameMappings[normalizedName] || normalizedName;
 
-  // Using Minotar API which provides Minecraft textures
-  const imageUrl = `https://minotar.net/item/${mappedName}/64`;
+  // Using minecraft-items.vercel.app which provides actual Minecraft item textures
+  // This API provides direct access to Minecraft item sprites
+  const imageUrl = `https://minecraft-items.vercel.app/api/item/${mappedName}`;
 
   console.log(`[Minecraft Images] Item: "${itemName}" -> Normalized: "${normalizedName}" -> Mapped: "${mappedName}" -> URL: ${imageUrl}`);
 
