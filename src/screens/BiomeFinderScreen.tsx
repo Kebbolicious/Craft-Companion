@@ -65,7 +65,7 @@ export default function BiomeFinderScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Biome Finder</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.home.biomeFinder}</Text>
         </View>
 
         <View className="px-6 py-4 border-b-2" style={{ backgroundColor: isDarkMode ? "#14532D" : "#DCFCE7", borderColor: isDarkMode ? "#166534" : "#BBF7D0" }}>

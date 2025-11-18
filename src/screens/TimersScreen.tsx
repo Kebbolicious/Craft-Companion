@@ -68,7 +68,7 @@ export default function TimersScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Build Timers</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.timers.title}</Text>
           <Pressable onPress={() => setIsAddModalVisible(true)} className="p-2">
             <Ionicons name="add-circle" size={28} color="white" />
           </Pressable>
@@ -177,7 +177,7 @@ export default function TimersScreen() {
       <Modal visible={isAddModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsAddModalVisible(false)}>
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
-            <Text className="text-xl font-bold text-white flex-1">New Timer</Text>
+            <Text className="text-xl font-bold text-white flex-1">{t.timers.newTimer}</Text>
             <Pressable onPress={() => setIsAddModalVisible(false)} className="p-2">
               <Ionicons name="close" size={28} color="white" />
             </Pressable>

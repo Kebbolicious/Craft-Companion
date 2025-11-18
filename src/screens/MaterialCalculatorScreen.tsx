@@ -72,7 +72,7 @@ export default function MaterialCalculatorScreen() {
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
-          <Text className="text-xl font-bold text-white flex-1 ml-2">Material Calculator</Text>
+          <Text className="text-xl font-bold text-white flex-1 ml-2">{t.materialCalculator.title}</Text>
           {items.length > 0 && (
             <Pressable onPress={clearAll} className="p-2">
               <Ionicons name="trash-outline" size={24} color="white" />
@@ -175,7 +175,7 @@ export default function MaterialCalculatorScreen() {
       <Modal visible={isAddModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsAddModalVisible(false)}>
         <SafeAreaView className="flex-1" style={{ backgroundColor: theme.background }}>
           <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
-            <Text className="text-xl font-bold text-white flex-1">Add Material</Text>
+            <Text className="text-xl font-bold text-white flex-1">{t.materialCalculator.addMaterial}</Text>
             <Pressable onPress={() => setIsAddModalVisible(false)} className="p-2">
               <Ionicons name="close" size={28} color="white" />
             </Pressable>

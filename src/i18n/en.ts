@@ -212,6 +212,36 @@ export default {
     usernameChangedSuccessfully: "Username changed successfully!",
   },
 
+  // Timers
+  timers: {
+    title: "Build Timers",
+    newTimer: "New Timer",
+    noTimers: "No active timers",
+    noTimersDescription: "Create timers to track your builds",
+    addTimer: "Add Timer",
+    timerTitle: "Timer Name",
+    timerDescription: "Description (Optional)",
+    duration: "Duration (Minutes)",
+    activeTimers: "Active Timers",
+    completedTimers: "Completed Timers",
+    timeRemaining: "Time Remaining",
+    expired: "Expired",
+    markComplete: "Mark Complete",
+    deleteTimer: "Delete Timer",
+  },
+
+  // Material Calculator
+  materialCalculator: {
+    title: "Material Calculator",
+    addMaterial: "Add Material",
+    noMaterials: "No materials added",
+    noMaterialsDescription: "Add materials to calculate totals",
+    materialName: "Material Name",
+    quantity: "Quantity",
+    total: "Total",
+    clearAll: "Clear All",
+  },
+
   // Common
   common: {
     loading: "Loading...",
