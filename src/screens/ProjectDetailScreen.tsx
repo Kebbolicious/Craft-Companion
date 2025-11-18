@@ -121,12 +121,12 @@ export default function ProjectDetailScreen() {
 
   const handleUsernameSubmit = () => {
     if (!usernameInput.trim()) {
-      setUsernameError("Username cannot be empty");
+      setUsernameError(t.communityTips.usernameEmpty);
       return;
     }
 
     if (isUsernameTaken(usernameInput.trim())) {
-      setUsernameError("This username is already taken");
+      setUsernameError(t.communityTips.usernameTaken);
       return;
     }
 
@@ -431,18 +431,18 @@ export default function ProjectDetailScreen() {
           {/* Community Tips Section */}
           <View className="px-6 py-6 bg-blue-50">
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-2xl font-bold text-gray-800">Community Tips</Text>
+              <Text className="text-2xl font-bold text-gray-800">{t.communityTips.title}</Text>
               <Pressable onPress={handleAddTipPress} className="bg-blue-600 rounded-lg px-4 py-2">
                 <View className="flex-row items-center">
                   <Ionicons name="add" size={20} color="white" />
-                  <Text className="text-white font-semibold ml-1">Add Tip</Text>
+                  <Text className="text-white font-semibold ml-1">{t.communityTips.addTip}</Text>
                 </View>
               </Pressable>
             </View>
 
             {tips.length === 0 ? (
               <View className="bg-white rounded-xl p-6 border-2 border-gray-200">
-                <Text className="text-gray-600 text-center">No tips yet. Be the first to share your experience!</Text>
+                <Text className="text-gray-600 text-center">{t.communityTips.noTips}</Text>
               </View>
             ) : (
               <View>
@@ -490,19 +490,19 @@ export default function ProjectDetailScreen() {
       <Modal visible={isUsernameModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsUsernameModalVisible(false)}>
         <SafeAreaView className="flex-1 bg-white">
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
-            <Text className="text-xl font-bold text-white flex-1">Choose Username</Text>
+            <Text className="text-xl font-bold text-white flex-1">{t.communityTips.chooseUsername}</Text>
             <Pressable onPress={() => setIsUsernameModalVisible(false)} className="p-2">
               <Ionicons name="close" size={28} color="white" />
             </Pressable>
           </View>
 
           <View className="px-6 pt-8">
-            <Text className="text-lg text-gray-800 mb-2 font-semibold">Create a username to share tips</Text>
-            <Text className="text-sm text-gray-600 mb-6">Your username will be visible to other users when you share tips.</Text>
+            <Text className="text-lg text-gray-800 mb-2 font-semibold">{t.communityTips.createUsername}</Text>
+            <Text className="text-sm text-gray-600 mb-6">{t.communityTips.usernameDescription}</Text>
 
             <TextInput
               className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-2"
-              placeholder="Enter username..."
+              placeholder={t.communityTips.enterUsername}
               placeholderTextColor="#9CA3AF"
               value={usernameInput}
               onChangeText={(text) => {
@@ -521,7 +521,7 @@ export default function ProjectDetailScreen() {
               className="bg-blue-600 rounded-lg p-4 items-center"
               disabled={!usernameInput.trim()}
             >
-              <Text className="text-white font-bold text-lg">Set Username</Text>
+              <Text className="text-white font-bold text-lg">{t.communityTips.setUsername}</Text>
             </Pressable>
           </View>
         </SafeAreaView>
@@ -531,17 +531,17 @@ export default function ProjectDetailScreen() {
       <Modal visible={isTipModalVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setIsTipModalVisible(false)}>
         <SafeAreaView className="flex-1 bg-white">
           <View className="flex-row items-center justify-between px-4 py-3 bg-blue-600 border-b-4 border-blue-800">
-            <Text className="text-xl font-bold text-white flex-1">Share Your Tip</Text>
+            <Text className="text-xl font-bold text-white flex-1">{t.communityTips.shareYourTip}</Text>
             <Pressable onPress={() => setIsTipModalVisible(false)} className="p-2">
               <Ionicons name="close" size={28} color="white" />
             </Pressable>
           </View>
 
           <View className="px-6 pt-6">
-            <Text className="text-sm font-semibold text-gray-700 mb-2">Your Tip</Text>
+            <Text className="text-sm font-semibold text-gray-700 mb-2">{t.communityTips.yourTip}</Text>
             <TextInput
               className="bg-white border-2 border-gray-300 rounded-lg px-4 py-3 text-base text-gray-800 mb-6"
-              placeholder="Share your experience, tips, or suggestions..."
+              placeholder={t.communityTips.tipPlaceholder}
               placeholderTextColor="#9CA3AF"
               value={newTipText}
               onChangeText={setNewTipText}
@@ -556,7 +556,7 @@ export default function ProjectDetailScreen() {
               className="bg-blue-600 rounded-lg p-4 items-center"
               disabled={!newTipText.trim()}
             >
-              <Text className="text-white font-bold text-lg">Post Tip</Text>
+              <Text className="text-white font-bold text-lg">{t.communityTips.postTip}</Text>
             </Pressable>
           </View>
         </SafeAreaView>

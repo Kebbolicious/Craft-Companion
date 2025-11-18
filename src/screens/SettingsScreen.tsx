@@ -146,16 +146,16 @@ export default function SettingsScreen() {
 
           {/* Appearance */}
           <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">Appearance</Text>
+            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.appearance}</Text>
 
             <View className="bg-white rounded-xl border-2 border-gray-200 p-4">
               <View className="flex-row items-center justify-between">
                 <View className="flex-row items-center flex-1">
                   <Ionicons name={isDarkMode ? "moon" : "sunny"} size={24} color={isDarkMode ? "#7C3AED" : "#F59E0B"} />
                   <View className="ml-3">
-                    <Text className="text-base font-semibold text-gray-800">Dark Mode</Text>
+                    <Text className="text-base font-semibold text-gray-800">{t.settings.darkMode}</Text>
                     <Text className="text-sm text-gray-600">
-                      {isDarkMode ? "Dark theme enabled" : "Light theme enabled"}
+                      {isDarkMode ? t.settings.darkModeEnabled : t.settings.lightModeEnabled}
                     </Text>
                   </View>
                 </View>
@@ -172,7 +172,7 @@ export default function SettingsScreen() {
           {/* User Profile */}
           {username && (
             <View className="px-6 py-6 border-b border-gray-200">
-              <Text className="text-lg font-bold text-gray-800 mb-4">User Profile</Text>
+              <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.userProfile}</Text>
 
               <View className="bg-blue-50 rounded-xl border-2 border-blue-200 p-4">
                 <View className="flex-row items-center mb-2">
@@ -180,7 +180,7 @@ export default function SettingsScreen() {
                     <Ionicons name="person" size={20} color="white" />
                   </View>
                   <View className="ml-3">
-                    <Text className="text-sm text-gray-600">Username</Text>
+                    <Text className="text-sm text-gray-600">{t.settings.username}</Text>
                     <Text className="text-lg font-bold text-blue-700">{username}</Text>
                   </View>
                 </View>
@@ -191,13 +191,13 @@ export default function SettingsScreen() {
           {/* Favorites */}
           {favorites.length > 0 && (
             <View className="px-6 py-6 border-b border-gray-200">
-              <Text className="text-lg font-bold text-gray-800 mb-4">Favorites</Text>
+              <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.favorites}</Text>
 
               <View className="bg-gray-50 rounded-xl p-4">
                 <View className="flex-row items-center justify-between">
                   <View className="flex-row items-center">
                     <Ionicons name="star" size={20} color="#F59E0B" />
-                    <Text className="text-sm text-gray-600 ml-2">Favorited Items</Text>
+                    <Text className="text-sm text-gray-600 ml-2">{t.settings.favoritedItems}</Text>
                   </View>
                   <Text className="text-base font-semibold text-gray-800">{favorites.length}</Text>
                 </View>
