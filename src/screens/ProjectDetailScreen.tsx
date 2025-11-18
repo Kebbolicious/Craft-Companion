@@ -66,7 +66,8 @@ export default function ProjectDetailScreen() {
 
   React.useEffect(() => {
     initializeProgress(project.id);
-  }, [project.id, initializeProgress]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project.id]);
 
   const toggleSave = () => {
     if (isSaved) {
