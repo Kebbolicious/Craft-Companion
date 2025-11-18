@@ -232,6 +232,8 @@ export default {
     complete: "Complete",
     delete: "Delete",
     startTimer: "Start Timer",
+    notificationTitle: "⏰ Timer Complete!",
+    notificationBody: "is done!",
   },
 
   // Material Calculator

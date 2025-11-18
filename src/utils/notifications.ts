@@ -54,7 +54,8 @@ export async function requestNotificationPermissions(): Promise<boolean> {
 export async function scheduleTimerNotification(
   timerId: string,
   timerTitle: string,
-  durationSeconds: number
+  durationSeconds: number,
+  language: "en" | "de" = "en"
 ): Promise<string | null> {
   try {
     const hasPermission = await requestNotificationPermissions();
@@ -62,10 +63,24 @@ export async function scheduleTimerNotification(
       return null;
     }
 
+    // Translations for notifications
+    const translations = {
+      en: {
+        title: "⏰ Timer Complete!",
+        body: "is done!",
+      },
+      de: {
+        title: "⏰ Timer abgelaufen!",
+        body: "ist fertig!",
+      },
+    };
+
+    const t = translations[language];
+
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
-        title: "⏰ Timer Complete!",
-        body: `${timerTitle} is done!`,
+        title: t.title,
+        body: `${timerTitle} ${t.body}`,
         data: { timerId },
         sound: true,
         priority: Notifications.AndroidNotificationPriority.HIGH,

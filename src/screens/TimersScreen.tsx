@@ -7,6 +7,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useTimerStore } from "../state/timerStore";
 import { useUserStore } from "../state/userStore";
+import { useLanguageStore } from "../state/languageStore";
 import { BuildTimer } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
@@ -25,6 +26,7 @@ export default function TimersScreen() {
   const completeTimer = useTimerStore((s) => s.completeTimer);
   const deleteTimer = useTimerStore((s) => s.deleteTimer);
   const isDarkMode = useUserStore((s) => s.isDarkMode);
+  const language = useLanguageStore((s) => s.language);
   const theme = getThemeColors(isDarkMode);
 
   const [isAddModalVisible, setIsAddModalVisible] = useState(false);
@@ -76,11 +78,12 @@ export default function TimersScreen() {
 
     const duration = parseInt(newTimerMinutes) * 60 || 1800;
 
-    // Schedule notification
+    // Schedule notification with language
     const notificationId = await scheduleTimerNotification(
       `timer-${Date.now()}`,
       newTimerTitle.trim(),
-      duration
+      duration,
+      language
     );
 
     const newTimer: BuildTimer = {
