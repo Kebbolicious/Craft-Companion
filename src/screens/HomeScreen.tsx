@@ -220,7 +220,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="star" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Enchantment Table</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.enchantmentTable}</Text>
                   </Pressable>
 
                   <Pressable
@@ -235,7 +235,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="hammer" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Smithing Table</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.smithingTable}</Text>
                   </Pressable>
                 </View>
 
@@ -253,7 +253,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="calculator" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Calculator</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.materialCalculator}</Text>
                   </Pressable>
 
                   <Pressable
@@ -268,7 +268,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="globe" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Biome Finder</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.biomeFinder}</Text>
                   </Pressable>
                 </View>
 
@@ -286,7 +286,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="book" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Quick Reference</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.quickReference}</Text>
                   </Pressable>
 
                   <Pressable
@@ -301,7 +301,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="timer" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Timers</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.timers}</Text>
                   </Pressable>
                 </View>
 
