@@ -5,9 +5,11 @@ import { COMMON_MINECRAFT_ITEMS, GERMAN_COMMON_ITEMS } from "./minecraft-common-
 const CACHE_KEY_PREFIX = "minecraft_item_image_";
 const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
-const RATE_LIMIT_DURATION = 10 * 1000; // 10 second cooldown after rate limit (reduced from 30s)
+const RATE_LIMIT_DURATION = 60 * 1000; // 60 second cooldown after rate limit (increased to be safe)
 const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
-const DELAY_BETWEEN_REQUESTS = 1500; // 1.5 seconds between each generation (reduced from 3s)
+const DELAY_BETWEEN_REQUESTS = 6000; // 6 seconds between each generation (increased significantly)
+const PRECACHE_BATCH_SIZE = 5; // Only pre-cache 5 items per app launch
+const PRECACHE_INDEX_KEY = "minecraft_precache_index";
 
 interface CachedImage {
   url: string;
@@ -306,8 +308,9 @@ async function isItemCached(itemName: string): Promise<boolean> {
 }
 
 /**
- * Pre-cache common Minecraft items in the background
- * This runs slowly over time to avoid rate limits
+ * Pre-cache common Minecraft items in small batches
+ * Only generates PRECACHE_BATCH_SIZE items per app launch to avoid rate limits
+ * Will gradually build up cache over multiple app sessions
  */
 export async function preCacheCommonItems(): Promise<void> {
   try {
@@ -316,32 +319,49 @@ export async function preCacheCommonItems(): Promise<void> {
     // Combine English and German common items
     const allCommonItems = [...COMMON_MINECRAFT_ITEMS, ...GERMAN_COMMON_ITEMS];
 
+    // Get the current index (which batch we're on)
+    const indexStr = await AsyncStorage.getItem(PRECACHE_INDEX_KEY);
+    const startIndex = indexStr ? parseInt(indexStr, 10) : 0;
+
+    if (startIndex >= allCommonItems.length) {
+      console.log("[Pre-cache] All items have been processed!");
+      return;
+    }
+
+    // Get the batch of items to cache in this session
+    const endIndex = Math.min(startIndex + PRECACHE_BATCH_SIZE, allCommonItems.length);
+    const batchItems = allCommonItems.slice(startIndex, endIndex);
+
+    console.log(`[Pre-cache] Processing batch ${startIndex}-${endIndex} of ${allCommonItems.length} total items`);
+
     // Filter out items that are already cached
     const itemsToCache: string[] = [];
-    for (const item of allCommonItems) {
+    for (const item of batchItems) {
       const isCached = await isItemCached(item);
       if (!isCached) {
         itemsToCache.push(item);
       }
     }
 
-    console.log(`[Pre-cache] Found ${itemsToCache.length} items to pre-cache out of ${allCommonItems.length} total`);
+    console.log(`[Pre-cache] Found ${itemsToCache.length} items to cache in this batch`);
 
     if (itemsToCache.length === 0) {
-      console.log("[Pre-cache] All items already cached!");
+      console.log("[Pre-cache] Batch already cached, moving to next batch");
+      await AsyncStorage.setItem(PRECACHE_INDEX_KEY, endIndex.toString());
       return;
     }
 
-    // Add items to queue for background generation (no delay - let queue handle it)
+    // Queue items for generation
     for (const item of itemsToCache) {
-      // Don't check cache again - just add to queue
       console.log(`[Pre-cache] Queueing ${item} for background generation`);
       generateMinecraftItemImage(item).catch((error) => {
-        console.log(`[Pre-cache] Failed to cache ${item}, will retry on next launch:`, error.message);
+        console.log(`[Pre-cache] Failed to cache ${item}:`, error.message);
       });
     }
 
-    console.log(`[Pre-cache] Queued ${itemsToCache.length} items for background generation`);
+    // Update index for next app launch
+    await AsyncStorage.setItem(PRECACHE_INDEX_KEY, endIndex.toString());
+    console.log(`[Pre-cache] Queued ${itemsToCache.length} items. Next launch will start at index ${endIndex}`);
   } catch (error) {
     console.error("[Pre-cache] Error during pre-caching:", error);
   }
