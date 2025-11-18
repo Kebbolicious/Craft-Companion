@@ -10,6 +10,32 @@ const getLanguageInstruction = (language: SupportedLanguage): string => {
   return "IMPORTANT: Respond in English. All item names, descriptions, instructions, and tips must be in English language.";
 };
 
+export const generateProjectImage = async (projectName: string, category: string): Promise<string | undefined> => {
+  try {
+    // Create a detailed prompt that references real Minecraft builds and uses actual Minecraft blocks
+    const categoryContext = {
+      farm: "an automatic farm structure with hoppers, water channels, and collection systems, using oak wood, cobblestone, and glass blocks",
+      house: "a detailed house structure with walls, windows, roof, and interior visible, using wood planks, stone bricks, and glass panes",
+      redstone: "a complex redstone contraption with visible pistons, repeaters, observers, and redstone dust circuits on the ground",
+      other: "a detailed build structure using various Minecraft blocks like stone, wood, and decorative elements"
+    };
+
+    const context = categoryContext[category as keyof typeof categoryContext] || categoryContext.other;
+
+    const imagePrompt = `A high-quality screenshot from Minecraft showing a finished ${projectName} build. The image shows ${context}. The perspective is from a player's viewpoint at an angle that shows the structure clearly. Realistic Minecraft game graphics with proper lighting, shadows, and authentic Minecraft block textures. The build looks like something actually constructed in the game by an experienced player.`;
+
+    const imageUrl = await generateImage(imagePrompt, {
+      size: "1024x1024",
+      quality: "high",
+    });
+
+    return imageUrl;
+  } catch (error) {
+    console.error("Error generating project image:", error);
+    return undefined;
+  }
+};
+
 export const generateProjectInfo = async (
   projectName: string,
   difficulty: Difficulty,
@@ -57,19 +83,6 @@ Important:
 
     const projectData = JSON.parse(jsonStr);
 
-    // Generate image for the project
-    let imageUrl: string | undefined;
-    try {
-      const imagePrompt = `A beautiful, detailed Minecraft build of ${projectName}. The image should show the completed structure from a good angle, built with Minecraft blocks and textures. High quality, realistic Minecraft screenshot style.`;
-      imageUrl = await generateImage(imagePrompt, {
-        size: "1024x1024",
-        quality: "high",
-      });
-    } catch (error) {
-      console.error("Error generating project image:", error);
-      // Continue without image if generation fails
-    }
-
     const project: Project = {
       id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: projectData.name || projectName,
@@ -81,7 +94,6 @@ Important:
       steps: projectData.steps || [],
       estimatedTime: projectData.estimatedTime,
       efficiency: projectData.efficiency,
-      imageUrl,
       createdAt: Date.now(),
       isSaved: false,
     };
@@ -153,19 +165,6 @@ Important:
 
     const projectData = JSON.parse(jsonStr);
 
-    // Generate image for the modified project
-    let imageUrl: string | undefined;
-    try {
-      const imagePrompt = `A beautiful, detailed Minecraft build of ${projectData.name || existingProject.name}. The image should show the completed structure from a good angle, built with Minecraft blocks and textures. High quality, realistic Minecraft screenshot style.`;
-      imageUrl = await generateImage(imagePrompt, {
-        size: "1024x1024",
-        quality: "high",
-      });
-    } catch (error) {
-      console.error("Error generating project image:", error);
-      // Continue without image if generation fails
-    }
-
     const modifiedProject: Project = {
       id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: projectData.name || existingProject.name,
@@ -177,7 +176,6 @@ Important:
       steps: projectData.steps || existingProject.steps,
       estimatedTime: projectData.estimatedTime || existingProject.estimatedTime,
       efficiency: projectData.efficiency || existingProject.efficiency,
-      imageUrl,
       createdAt: Date.now(),
       isSaved: false,
     };

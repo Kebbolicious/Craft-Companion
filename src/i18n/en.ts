@@ -21,6 +21,7 @@ export default {
     medium: "Medium",
     hard: "Hard",
     generateButton: "Generate Build Guide",
+    generating: "Generating...",
     generatingWithImage: "Generating project and image...",
     recentSearches: "Recent Searches",
     quickAccess: "Quick Access",
@@ -57,6 +58,7 @@ export default {
     modifyError: "Failed to modify project. Please try again.",
     projectPreview: "Project Preview",
     aiGeneratedImage: "AI-generated preview of your finished build",
+    generatingImage: "Generating image...",
   },
 
   // Crafting Table Screen

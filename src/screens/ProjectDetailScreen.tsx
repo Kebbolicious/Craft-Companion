@@ -11,7 +11,7 @@ import { useLanguageStore } from "../state/languageStore";
 import { useProgressStore } from "../state/progressStore";
 import { useUserStore } from "../state/userStore";
 import { useCommunityStore } from "../state/communityStore";
-import { getCraftingRecipe, modifyProject } from "../api/minecraft-service";
+import { getCraftingRecipe, modifyProject, generateProjectImage } from "../api/minecraft-service";
 import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
@@ -69,11 +69,34 @@ export default function ProjectDetailScreen() {
   const [isModifyModalVisible, setIsModifyModalVisible] = useState(false);
   const [modifyPrompt, setModifyPrompt] = useState("");
   const [isModifying, setIsModifying] = useState(false);
+  const [projectImageUrl, setProjectImageUrl] = useState<string | undefined>(project.imageUrl);
+  const [isLoadingImage, setIsLoadingImage] = useState(false);
 
   React.useEffect(() => {
     initializeProgress(project.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project.id]);
+
+  // Load project image asynchronously if not already present
+  React.useEffect(() => {
+    const loadProjectImage = async () => {
+      if (!projectImageUrl && !isLoadingImage) {
+        setIsLoadingImage(true);
+        try {
+          const imageUrl = await generateProjectImage(project.name, project.category);
+          if (imageUrl) {
+            setProjectImageUrl(imageUrl);
+          }
+        } catch (error) {
+          console.error("Error loading project image:", error);
+        } finally {
+          setIsLoadingImage(false);
+        }
+      }
+    };
+
+    loadProjectImage();
+  }, [project.name, project.category, projectImageUrl, isLoadingImage]);
 
   const toggleSave = () => {
     if (isSaved) {
@@ -413,17 +436,26 @@ export default function ProjectDetailScreen() {
           </View>
 
           {/* Project Image */}
-          {project.imageUrl && (
+          {(projectImageUrl || isLoadingImage) && (
             <View style={{ backgroundColor: theme.backgroundSecondary }} className="px-6 py-6">
               <Text style={{ color: theme.text }} className="text-xl font-bold mb-4">{t.projectDetail.projectPreview || "Project Preview"}</Text>
               <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl overflow-hidden border-2">
-                <Image
-                  source={{ uri: project.imageUrl }}
-                  className="w-full h-64"
-                  resizeMode="cover"
-                />
+                {isLoadingImage ? (
+                  <View className="w-full h-64 items-center justify-center">
+                    <ActivityIndicator size="large" color="#7CB342" />
+                    <Text style={{ color: theme.textSecondary }} className="mt-2 text-sm">{t.projectDetail.generatingImage || "Generating image..."}</Text>
+                  </View>
+                ) : projectImageUrl ? (
+                  <Image
+                    source={{ uri: projectImageUrl }}
+                    className="w-full h-64"
+                    resizeMode="cover"
+                  />
+                ) : null}
               </View>
-              <Text style={{ color: theme.textMuted }} className="text-xs mt-2 text-center">{t.projectDetail.aiGeneratedImage || "AI-generated preview of your finished build"}</Text>
+              {!isLoadingImage && projectImageUrl && (
+                <Text style={{ color: theme.textMuted }} className="text-xs mt-2 text-center">{t.projectDetail.aiGeneratedImage || "AI-generated preview of your finished build"}</Text>
+              )}
             </View>
           )}
 
