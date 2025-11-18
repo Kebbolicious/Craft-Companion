@@ -316,10 +316,10 @@ export default function HomeScreen() {
                 </View>
 
                 {/* Fifth Row */}
-                <View className="flex-row">
+                <View className="flex-row mb-3">
                   <Pressable
                     onPress={() => navigation.navigate("SavedProjects")}
-                    className="flex-1 bg-[#FF9800] rounded-xl p-4 items-center"
+                    className="flex-1 bg-[#FF9800] rounded-xl p-4 mr-2 items-center"
                     style={{
                       shadowColor: "#000",
                       shadowOffset: { width: 0, height: 2 },
@@ -330,6 +330,21 @@ export default function HomeScreen() {
                   >
                     <Ionicons name="bookmark-outline" size={32} color="white" />
                     <Text className="text-white font-semibold mt-2 text-center">{t.home.savedProjects}</Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => navigation.navigate("Community")}
+                    className="flex-1 bg-[#7CB342] rounded-xl p-4 ml-2 items-center"
+                    style={{
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 3,
+                      elevation: 4,
+                    }}
+                  >
+                    <Ionicons name="people" size={32} color="white" />
+                    <Text className="text-white font-semibold mt-2 text-center">{t.community.title}</Text>
                   </Pressable>
                 </View>
               </View>

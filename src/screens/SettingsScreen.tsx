@@ -1,5 +1,5 @@
-import React from "react";
-import { View, Text, ScrollView, Pressable, Switch } from "react-native";
+import React, { useState } from "react";
+import { View, Text, ScrollView, Pressable, Switch, Modal, TextInput, KeyboardAvoidingView, Platform, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -30,7 +30,15 @@ export default function SettingsScreen() {
   const isDarkMode = useUserStore((s) => s.isDarkMode);
   const toggleDarkMode = useUserStore((s) => s.toggleDarkMode);
   const username = useUserStore((s) => s.username);
+  const usernameChanges = useUserStore((s) => s.usernameChanges);
+  const canChangeUsername = useUserStore((s) => s.canChangeUsername);
+  const changeUsername = useUserStore((s) => s.changeUsername);
+  const isUsernameTaken = useUserStore((s) => s.isUsernameTaken);
   const favorites = useUserStore((s) => s.favorites);
+
+  const [isUsernameChangeModalVisible, setIsUsernameChangeModalVisible] = useState(false);
+  const [newUsernameInput, setNewUsernameInput] = useState("");
+  const [usernameError, setUsernameError] = useState("");
 
   const theme = getThemeColors(isDarkMode);
 
@@ -44,6 +52,57 @@ export default function SettingsScreen() {
 
   const handleClearSearches = () => {
     clearRecentSearches();
+  };
+
+  const handleUsernameChange = () => {
+    const trimmedUsername = newUsernameInput.trim();
+
+    if (!trimmedUsername) {
+      setUsernameError(t.community.usernameRequired);
+      return;
+    }
+
+    if (trimmedUsername.length < 3) {
+      setUsernameError(t.community.usernameTooShort);
+      return;
+    }
+
+    if (trimmedUsername.length > 20) {
+      setUsernameError(t.community.usernameTooLong);
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(trimmedUsername)) {
+      setUsernameError(t.community.usernameInvalidChars);
+      return;
+    }
+
+    if (trimmedUsername.toLowerCase() === username?.toLowerCase()) {
+      setUsernameError("This is your current username");
+      return;
+    }
+
+    if (isUsernameTaken(trimmedUsername)) {
+      setUsernameError(t.community.usernameTaken);
+      return;
+    }
+
+    // Check if user can change username
+    if (!canChangeUsername()) {
+      Alert.alert(
+        t.community.cannotChangePaid,
+        t.community.paymentNotAvailable
+      );
+      return;
+    }
+
+    const success = changeUsername(trimmedUsername);
+    if (success) {
+      setIsUsernameChangeModalVisible(false);
+      setNewUsernameInput("");
+      setUsernameError("");
+      Alert.alert("Success", "Username changed successfully!");
+    }
   };
 
   return (
@@ -193,7 +252,7 @@ export default function SettingsScreen() {
             <View style={{ borderBottomColor: theme.border }} className="px-6 py-6 border-b">
               <Text style={{ color: theme.text }} className="text-lg font-bold mb-4">{t.settings.userProfile}</Text>
 
-              <View className="rounded-xl border-2 p-4" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#EFF6FF", borderColor: isDarkMode ? "#1E40AF" : "#BFDBFE" }}>
+              <View className="rounded-xl border-2 p-4 mb-3" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#EFF6FF", borderColor: isDarkMode ? "#1E40AF" : "#BFDBFE" }}>
                 <View className="flex-row items-center mb-2">
                   <View className="w-10 h-10 bg-blue-600 rounded-full items-center justify-center">
                     <Ionicons name="person" size={20} color="white" />
@@ -204,6 +263,18 @@ export default function SettingsScreen() {
                   </View>
                 </View>
               </View>
+
+              <Pressable
+                onPress={() => setIsUsernameChangeModalVisible(true)}
+                className="rounded-xl border-2 p-4 flex-row items-center justify-between"
+                style={{ backgroundColor: theme.card, borderColor: theme.border }}
+              >
+                <View className="flex-row items-center flex-1">
+                  <Ionicons name="create-outline" size={20} color="#7CB342" />
+                  <Text style={{ color: theme.text }} className="font-semibold ml-3">{t.community.changeUsername}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={theme.textMuted} />
+              </Pressable>
             </View>
           )}
 
@@ -282,6 +353,152 @@ export default function SettingsScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+
+      {/* Username Change Modal */}
+      <Modal
+        visible={isUsernameChangeModalVisible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setIsUsernameChangeModalVisible(false)}
+      >
+        <SafeAreaView style={{ backgroundColor: theme.background }} className="flex-1">
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            className="flex-1"
+          >
+            {/* Header */}
+            <View
+              className="flex-row items-center justify-between px-4 py-3 border-b-4"
+              style={{ backgroundColor: "#7CB342", borderBottomColor: "#689F38" }}
+            >
+              <Text className="text-xl font-bold text-white flex-1">
+                {t.community.changeUsernameTitle}
+              </Text>
+              <Pressable onPress={() => setIsUsernameChangeModalVisible(false)} className="p-2">
+                <Ionicons name="close" size={24} color="white" />
+              </Pressable>
+            </View>
+
+            <ScrollView className="flex-1 p-6" keyboardShouldPersistTaps="handled">
+              {/* Info Box */}
+              <View
+                className="border-2 rounded-lg p-4 mb-6"
+                style={{
+                  backgroundColor: isDarkMode ? "#1E3A8A" : "#DBEAFE",
+                  borderColor: isDarkMode ? "#1E40AF" : "#BFDBFE",
+                }}
+              >
+                <View className="flex-row items-start">
+                  <Ionicons name="information-circle" size={24} color="#3B82F6" />
+                  <View className="ml-3 flex-1">
+                    <Text
+                      className="font-semibold mb-2"
+                      style={{ color: isDarkMode ? "#BFDBFE" : "#1E3A8A" }}
+                    >
+                      {t.community.changeUsernameDescription}
+                    </Text>
+                    <Text
+                      className="text-sm leading-5"
+                      style={{ color: isDarkMode ? "#93C5FD" : "#1E40AF" }}
+                    >
+                      {canChangeUsername()
+                        ? t.community.freeChangeAvailable
+                        : t.community.changesCost}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {/* Current Username */}
+              <View className="mb-6">
+                <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">
+                  Current Username
+                </Text>
+                <View
+                  className="rounded-lg border-2 px-4 py-3"
+                  style={{ backgroundColor: theme.backgroundSecondary, borderColor: theme.border }}
+                >
+                  <Text style={{ color: theme.textMuted }} className="text-base">
+                    {username}
+                  </Text>
+                </View>
+              </View>
+
+              {/* New Username Input */}
+              <View className="mb-6">
+                <Text style={{ color: theme.text }} className="text-base font-semibold mb-2">
+                  New Username
+                </Text>
+                <TextInput
+                  className="rounded-lg border-2 px-4 py-3 text-base"
+                  style={{
+                    backgroundColor: theme.input,
+                    color: theme.text,
+                    borderColor: theme.border,
+                  }}
+                  placeholder={t.community.usernamePlaceholder}
+                  placeholderTextColor={theme.inputPlaceholder}
+                  value={newUsernameInput}
+                  onChangeText={(text) => {
+                    setNewUsernameInput(text);
+                    setUsernameError("");
+                  }}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  maxLength={20}
+                />
+
+                {usernameError !== "" && (
+                  <View
+                    className="mt-3 border-2 rounded-lg p-3"
+                    style={{
+                      backgroundColor: isDarkMode ? "#7F1D1D" : "#FEE2E2",
+                      borderColor: isDarkMode ? "#991B1B" : "#FCA5A5",
+                    }}
+                  >
+                    <Text style={{ color: isDarkMode ? "#FCA5A5" : "#991B1B" }} className="text-center font-semibold">
+                      {usernameError}
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Warning if no free changes */}
+              {!canChangeUsername() && (
+                <View
+                  className="border-2 rounded-lg p-4 mb-6"
+                  style={{
+                    backgroundColor: isDarkMode ? "#713F12" : "#FEFCE8",
+                    borderColor: isDarkMode ? "#854D0E" : "#FEF08A",
+                  }}
+                >
+                  <View className="flex-row items-start">
+                    <Ionicons name="warning" size={20} color="#F59E0B" />
+                    <Text
+                      className="ml-2 flex-1 text-sm leading-5"
+                      style={{ color: isDarkMode ? "#FDE047" : "#713F12" }}
+                    >
+                      {t.community.paymentNotAvailable}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {/* Change Button */}
+              <Pressable
+                onPress={handleUsernameChange}
+                disabled={!newUsernameInput.trim()}
+                className="bg-[#7CB342] rounded-lg p-4"
+                style={{ opacity: newUsernameInput.trim() ? 1 : 0.5 }}
+              >
+                <Text className="text-white font-bold text-center text-lg">
+                  {t.community.changeUsername}
+                </Text>
+              </Pressable>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      </Modal>
     </View>
   );
 }

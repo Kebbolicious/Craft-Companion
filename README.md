@@ -93,13 +93,33 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - Add descriptions to remember what each timer is for
 - Mark timers as complete or delete them
 
-### 👥 Community Tips
-- Share your tips and experiences on build projects
-- **Unique Username System**: Create a username that's checked for availability
+### 👥 Community Hub
+- **Share Build Plans**: Post your building plans with materials list and detailed instructions
+- **Share Ideas**: Share creative ideas, tips, and suggestions with the community
+- **Like & Comment**: Engage with posts from other builders through likes and comments
+- **Unique Username System**:
+  - Create a username during onboarding (required for community features)
+  - Username availability check ensures no duplicates
+  - Change your username once for free in Settings
+  - Additional changes will cost €0.99 (coming with future payment system)
+- **Post Types**:
+  - **Build Plans**: Detailed guides with optional materials list
+  - **Ideas/Tips**: General suggestions and creative concepts
+- **Community Features**:
+  - View all posts separated by Plans and Ideas tabs
+  - See post author, creation date, likes, and comments
+  - Add comments to any post
+  - Delete your own posts and comments
+  - Like posts to show appreciation
+  - Real-time updates with pull-to-refresh
+- **User Privacy**: All community data is stored locally on device
+
+### 👥 Community Tips (Project-Based)
+- Share your tips and experiences on specific build projects
 - Add personal notes to saved projects
 - View tips from other users
 - Delete your own tips
-- Community-driven knowledge sharing
+- Community-driven knowledge sharing on individual projects
 
 ### 🌙 Dark Mode
 - Toggle between light and dark themes
@@ -155,7 +175,7 @@ src/
 ├── navigation/
 │   └── RootNavigator.tsx         # Main navigation stack
 ├── screens/
-│   ├── OnboardingScreen.tsx      # Edition selection splash screen
+│   ├── OnboardingScreen.tsx      # Edition selection + username setup
 │   ├── HomeScreen.tsx            # Main search screen with quick access
 │   ├── ProjectDetailScreen.tsx   # Build guide with progress tracking
 │   ├── CraftingTableScreen.tsx   # Recipe lookup
@@ -166,14 +186,17 @@ src/
 │   ├── BiomeFinderScreen.tsx     # Biome information and guides
 │   ├── QuickReferenceScreen.tsx  # Quick reference cards
 │   ├── TimersScreen.tsx          # Build timers and reminders
+│   ├── CommunityScreen.tsx       # Community hub (plans and ideas)
+│   ├── CreatePostScreen.tsx      # Create new community post
+│   ├── PostDetailScreen.tsx      # View post details with comments
 │   ├── SavedProjectsScreen.tsx   # Saved builds library
-│   └── SettingsScreen.tsx        # App settings
+│   └── SettingsScreen.tsx        # App settings + username management
 ├── state/
 │   ├── appStore.ts               # App-level state (edition, onboarding)
 │   ├── languageStore.ts          # Language preference state
 │   ├── projectsStore.ts          # Projects state (saved, searches)
-│   ├── userStore.ts              # User preferences (username, favorites, dark mode)
-│   ├── communityStore.ts         # Community tips storage
+│   ├── userStore.ts              # User preferences (username, dark mode, favorites, username changes)
+│   ├── communityStore.ts         # Community posts and tips storage
 │   ├── progressStore.ts          # Build progress tracking
 │   └── timerStore.ts             # Timer management
 ├── types/
@@ -198,7 +221,16 @@ The app uses OpenAI's GPT-4o model to generate detailed, edition-specific build 
 - Progress is saved automatically per project
 - Visual indicators for completed items
 
-### Community Tips System
+### Community Hub System
+- Create unique username during onboarding (checked for availability)
+- Share building plans with materials and detailed steps
+- Share creative ideas and tips with the community
+- Like and comment on posts from other builders
+- Delete your own posts and comments
+- All data stored locally per device for privacy
+- Username can be changed once for free (additional changes €0.99 when payment system is added)
+
+### Community Tips System (Project-Based)
 - Create a unique username (checked for duplicates)
 - Share tips on any saved project
 - View tips from other users
@@ -209,8 +241,8 @@ The app uses OpenAI's GPT-4o model to generate detailed, edition-specific build 
 - **App Store**: Manages global app state (Minecraft edition, onboarding status)
 - **Language Store**: Manages language preference with device locale detection
 - **Projects Store**: Manages project-related data (saved projects, recent searches)
-- **User Store**: Manages user preferences (username, favorites, dark mode)
-- **Community Store**: Manages community tips
+- **User Store**: Manages user data (username, username changes counter, favorites, dark mode)
+- **Community Store**: Manages community posts (plans, ideas, comments, likes) and project tips
 - **Progress Store**: Tracks build progress for each project
 - **Timer Store**: Manages active and completed timers
 - All stores persist to AsyncStorage for data retention between sessions

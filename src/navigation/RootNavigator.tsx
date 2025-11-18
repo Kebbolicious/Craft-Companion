@@ -2,6 +2,7 @@ import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Project } from "../types/minecraft";
 import { useAppStore } from "../state/appStore";
+import { CommunityPost, PostType } from "../state/communityStore";
 
 // Import screens
 import HomeScreen from "../screens/HomeScreen";
@@ -17,6 +18,9 @@ import MaterialCalculatorScreen from "../screens/MaterialCalculatorScreen";
 import BiomeFinderScreen from "../screens/BiomeFinderScreen";
 import QuickReferenceScreen from "../screens/QuickReferenceScreen";
 import TimersScreen from "../screens/TimersScreen";
+import CommunityScreen from "../screens/CommunityScreen";
+import CreatePostScreen from "../screens/CreatePostScreen";
+import PostDetailScreen from "../screens/PostDetailScreen";
 
 export type RootStackParamList = {
   Home: undefined;
@@ -32,6 +36,9 @@ export type RootStackParamList = {
   Timers: undefined;
   SavedProjects: undefined;
   Settings: undefined;
+  Community: undefined;
+  CreatePost: { type: PostType };
+  PostDetail: { post: CommunityPost };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -59,6 +66,9 @@ export default function RootNavigator() {
       <Stack.Screen name="QuickReference" component={QuickReferenceScreen} />
       <Stack.Screen name="Timers" component={TimersScreen} />
       <Stack.Screen name="SavedProjects" component={SavedProjectsScreen} />
+      <Stack.Screen name="Community" component={CommunityScreen} />
+      <Stack.Screen name="CreatePost" component={CreatePostScreen} />
+      <Stack.Screen name="PostDetail" component={PostDetailScreen} />
       <Stack.Screen
         name="Settings"
         component={SettingsScreen}
