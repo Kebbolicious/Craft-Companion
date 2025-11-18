@@ -21,6 +21,7 @@ export default {
     medium: "Medium",
     hard: "Hard",
     generateButton: "Generate Build Guide",
+    generatingWithImage: "Generating project and image...",
     recentSearches: "Recent Searches",
     quickAccess: "Quick Access",
     craftingTable: "Crafting Table",
@@ -54,6 +55,8 @@ export default {
     generating: "Generating...",
     modifyDisclaimer: "This will create a new project based on your current one with the requested modifications. Your original project will remain unchanged.",
     modifyError: "Failed to modify project. Please try again.",
+    projectPreview: "Project Preview",
+    aiGeneratedImage: "AI-generated preview of your finished build",
   },
 
   // Crafting Table Screen

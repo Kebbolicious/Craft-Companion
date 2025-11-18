@@ -21,6 +21,7 @@ export default {
     medium: "Mittel",
     hard: "Schwer",
     generateButton: "Bauanleitung erstellen",
+    generatingWithImage: "Projekt und Bild werden erstellt...",
     recentSearches: "Letzte Suchen",
     quickAccess: "Schnellzugriff",
     craftingTable: "Werkbank",
@@ -54,6 +55,8 @@ export default {
     generating: "Wird generiert...",
     modifyDisclaimer: "Dies erstellt ein neues Projekt basierend auf deinem aktuellen mit den angeforderten Änderungen. Dein Originalprojekt bleibt unverändert.",
     modifyError: "Projekt konnte nicht geändert werden. Bitte versuche es erneut.",
+    projectPreview: "Projektvorschau",
+    aiGeneratedImage: "KI-generierte Vorschau deines fertigen Baus",
   },
 
   // Crafting Table Screen

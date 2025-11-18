@@ -1,6 +1,7 @@
 import { getOpenAIChatResponse } from "./chat-service";
 import { Project, Difficulty, MinecraftEdition, CraftingRecipe, BrewingRecipe, EnchantmentRecipe, SmithingRecipe, BiomeGuide } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
+import { generateImage } from "./image-generation";
 
 const getLanguageInstruction = (language: SupportedLanguage): string => {
   if (language === "de") {
@@ -56,6 +57,19 @@ Important:
 
     const projectData = JSON.parse(jsonStr);
 
+    // Generate image for the project
+    let imageUrl: string | undefined;
+    try {
+      const imagePrompt = `A beautiful, detailed Minecraft build of ${projectName}. The image should show the completed structure from a good angle, built with Minecraft blocks and textures. High quality, realistic Minecraft screenshot style.`;
+      imageUrl = await generateImage(imagePrompt, {
+        size: "1024x1024",
+        quality: "high",
+      });
+    } catch (error) {
+      console.error("Error generating project image:", error);
+      // Continue without image if generation fails
+    }
+
     const project: Project = {
       id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: projectData.name || projectName,
@@ -67,6 +81,7 @@ Important:
       steps: projectData.steps || [],
       estimatedTime: projectData.estimatedTime,
       efficiency: projectData.efficiency,
+      imageUrl,
       createdAt: Date.now(),
       isSaved: false,
     };
@@ -138,6 +153,19 @@ Important:
 
     const projectData = JSON.parse(jsonStr);
 
+    // Generate image for the modified project
+    let imageUrl: string | undefined;
+    try {
+      const imagePrompt = `A beautiful, detailed Minecraft build of ${projectData.name || existingProject.name}. The image should show the completed structure from a good angle, built with Minecraft blocks and textures. High quality, realistic Minecraft screenshot style.`;
+      imageUrl = await generateImage(imagePrompt, {
+        size: "1024x1024",
+        quality: "high",
+      });
+    } catch (error) {
+      console.error("Error generating project image:", error);
+      // Continue without image if generation fails
+    }
+
     const modifiedProject: Project = {
       id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       name: projectData.name || existingProject.name,
@@ -149,6 +177,7 @@ Important:
       steps: projectData.steps || existingProject.steps,
       estimatedTime: projectData.estimatedTime || existingProject.estimatedTime,
       efficiency: projectData.efficiency || existingProject.efficiency,
+      imageUrl,
       createdAt: Date.now(),
       isSaved: false,
     };

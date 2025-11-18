@@ -146,7 +146,10 @@ export default function HomeScreen() {
                 }}
               >
                 {isLoading ? (
-                  <ActivityIndicator color="white" />
+                  <View className="flex-row items-center justify-center">
+                    <ActivityIndicator color="white" />
+                    <Text className="text-white font-semibold ml-2">{t.home.generatingWithImage || "Generating project and image..."}</Text>
+                  </View>
                 ) : (
                   <Text className="text-center text-white font-bold text-lg">{t.home.generateButton}</Text>
                 )}

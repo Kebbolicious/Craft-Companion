@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, Pressable, Share, Modal, ActivityIndicator, TextInput, Alert } from "react-native";
+import { View, Text, ScrollView, Pressable, Share, Modal, ActivityIndicator, TextInput, Alert, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -411,6 +411,21 @@ export default function ProjectDetailScreen() {
               </View>
             )}
           </View>
+
+          {/* Project Image */}
+          {project.imageUrl && (
+            <View style={{ backgroundColor: theme.backgroundSecondary }} className="px-6 py-6">
+              <Text style={{ color: theme.text }} className="text-xl font-bold mb-4">{t.projectDetail.projectPreview || "Project Preview"}</Text>
+              <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl overflow-hidden border-2">
+                <Image
+                  source={{ uri: project.imageUrl }}
+                  className="w-full h-64"
+                  resizeMode="cover"
+                />
+              </View>
+              <Text style={{ color: theme.textMuted }} className="text-xs mt-2 text-center">{t.projectDetail.aiGeneratedImage || "AI-generated preview of your finished build"}</Text>
+            </View>
+          )}
 
           {/* Materials Section */}
           <View style={{ backgroundColor: theme.backgroundSecondary, borderBottomColor: "#8B4513" }} className="px-6 py-6 border-b-4">

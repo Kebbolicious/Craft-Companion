@@ -64,6 +64,7 @@ export interface Project {
   estimatedTime?: string;
   efficiency?: string;
   thumbnail?: string;
+  imageUrl?: string; // AI-generated image of finished project
   createdAt: number;
   isSaved: boolean;
 }
