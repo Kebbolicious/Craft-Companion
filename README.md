@@ -24,7 +24,7 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - Search for any project (e.g., "iron farm", "modern house", "redstone door")
 - Select difficulty level: Easy, Medium, or Hard
 - Get detailed step-by-step instructions
-- View complete materials list with quantities and **Minecraft item icons**
+- View complete materials list with quantities and **AI-generated Minecraft item icons**
 - See helpful tips for each build step
 - **Build Progress Tracker**: Check off materials and steps as you complete them
 - **Interactive material recipes**: Tap on any material to see how to craft it
@@ -33,9 +33,11 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 
 ### 📚 Crafting Table
 - Look up crafting recipes for any Minecraft item
-- Visual crafting grid showing item placement with **Minecraft item images**
-- Complete materials list with item icons
-- **AI-powered image fallback**: If external APIs fail, the app automatically generates accurate Minecraft-style item images using AI
+- Visual crafting grid showing item placement with **AI-generated Minecraft item images**
+- Complete materials list with authentic pixelated item icons
+- **AI-first approach**: All item images are generated using OpenAI's image generation API to match official Minecraft art style
+- **Smart caching**: Generated images are cached for 7 days for instant loading
+- **Graceful degradation**: Shows colored placeholders if rate limited
 - Edition-specific recipes
 - **Nested recipe exploration**: Tap on any material to view its crafting recipe
 - **Smart fuzzy search**: Get suggestions for similar items when search doesn match exactly
