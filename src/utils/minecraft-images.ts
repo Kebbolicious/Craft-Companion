@@ -67,6 +67,7 @@ const itemNameMappings: Record<string, string> = {
   "eiche": "oak_log",
   "eichenholz": "oak_log",
   "stein": "stone",
+  "bruchstein": "cobblestone",
   "kopfsteinpflaster": "cobblestone",
   "eisenbarren": "iron_ingot",
   "goldbarren": "gold_ingot",
@@ -77,6 +78,13 @@ const itemNameMappings: Record<string, string> = {
   "stock": "stick",
   "eimer": "bucket",
   "redstone_staub": "redstone",
+  "truhe": "chest",
+  "ofen": "furnace",
+  "werkbank": "crafting_table",
+  "spitzhacke": "pickaxe",
+  "schaufel": "shovel",
+  "axt": "axe",
+  "schwert": "sword",
 };
 
 /**
