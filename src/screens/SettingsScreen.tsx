@@ -7,20 +7,30 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { useProjectsStore } from "../state/projectsStore";
+import { useLanguageStore } from "../state/languageStore";
 import { MinecraftEdition } from "../types/minecraft";
+import { SupportedLanguage } from "../i18n";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SettingsScreen() {
+  const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const setMinecraftEdition = useAppStore((s) => s.setMinecraftEdition);
+  const language = useLanguageStore((s) => s.language);
+  const setLanguage = useLanguageStore((s) => s.setLanguage);
   const savedProjects = useProjectsStore((s) => s.savedProjects);
   const recentSearches = useProjectsStore((s) => s.recentSearches);
   const clearRecentSearches = useProjectsStore((s) => s.clearRecentSearches);
 
   const handleEditionChange = (edition: MinecraftEdition) => {
     setMinecraftEdition(edition);
+  };
+
+  const handleLanguageChange = (newLanguage: SupportedLanguage) => {
+    setLanguage(newLanguage);
   };
 
   const handleClearSearches = () => {
@@ -34,7 +44,7 @@ export default function SettingsScreen() {
         <View className="flex-row items-center justify-between px-4 py-3 bg-[#7CB342] border-b-4 border-[#8B4513]">
           <View className="flex-row items-center">
             <Ionicons name="settings" size={28} color="white" />
-            <Text className="text-2xl font-bold text-white ml-3">Settings</Text>
+            <Text className="text-2xl font-bold text-white ml-3">{t.settings.title}</Text>
           </View>
           <Pressable onPress={() => navigation.goBack()} className="p-2">
             <Ionicons name="close" size={28} color="white" />
@@ -42,11 +52,53 @@ export default function SettingsScreen() {
         </View>
 
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          {/* Language Selection */}
+          <View className="px-6 py-6 border-b border-gray-200">
+            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.language}</Text>
+            <Text className="text-sm text-gray-600 mb-4">
+              {t.settings.languageDescription}
+            </Text>
+
+            <Pressable
+              onPress={() => handleLanguageChange("en")}
+              className={`flex-row items-center justify-between p-4 rounded-xl mb-3 border-2 ${language === "en" ? "border-[#7CB342] bg-[#7CB342]/10" : "border-gray-200 bg-white"}`}
+            >
+              <View className="flex-row items-center flex-1">
+                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${language === "en" ? "border-[#7CB342]" : "border-gray-300"}`}>
+                  {language === "en" && <View className="w-3 h-3 rounded-full bg-[#7CB342]" />}
+                </View>
+                <View>
+                  <Text className={`text-base font-semibold ${language === "en" ? "text-[#7CB342]" : "text-gray-800"}`}>
+                    {t.settings.english}
+                  </Text>
+                </View>
+              </View>
+              {language === "en" && <Ionicons name="checkmark-circle" size={24} color="#7CB342" />}
+            </Pressable>
+
+            <Pressable
+              onPress={() => handleLanguageChange("de")}
+              className={`flex-row items-center justify-between p-4 rounded-xl border-2 ${language === "de" ? "border-[#7CB342] bg-[#7CB342]/10" : "border-gray-200 bg-white"}`}
+            >
+              <View className="flex-row items-center flex-1">
+                <View className={`w-6 h-6 rounded-full border-2 items-center justify-center mr-3 ${language === "de" ? "border-[#7CB342]" : "border-gray-300"}`}>
+                  {language === "de" && <View className="w-3 h-3 rounded-full bg-[#7CB342]" />}
+                </View>
+                <View>
+                  <Text className={`text-base font-semibold ${language === "de" ? "text-[#7CB342]" : "text-gray-800"}`}>
+                    {t.settings.german}
+                  </Text>
+                </View>
+              </View>
+              {language === "de" && <Ionicons name="checkmark-circle" size={24} color="#7CB342" />}
+            </Pressable>
+          </View>
+
           {/* Minecraft Edition */}
           <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">Minecraft Edition</Text>
+            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.minecraftEdition}</Text>
             <Text className="text-sm text-gray-600 mb-4">
-              All build guides and recipes are tailored to your selected edition
+              {t.settings.editionDescription}
             </Text>
 
             <Pressable
@@ -59,9 +111,9 @@ export default function SettingsScreen() {
                 </View>
                 <View>
                   <Text className={`text-base font-semibold ${minecraftEdition === "java" ? "text-[#8B4513]" : "text-gray-800"}`}>
-                    Java Edition
+                    {t.settings.javaEdition}
                   </Text>
-                  <Text className="text-sm text-gray-600">PC, Mac, and Linux</Text>
+                  <Text className="text-sm text-gray-600">{t.settings.javaDescription}</Text>
                 </View>
               </View>
               {minecraftEdition === "java" && <Ionicons name="checkmark-circle" size={24} color="#8B4513" />}
@@ -77,9 +129,9 @@ export default function SettingsScreen() {
                 </View>
                 <View>
                   <Text className={`text-base font-semibold ${minecraftEdition === "bedrock" ? "text-[#2196F3]" : "text-gray-800"}`}>
-                    Bedrock Edition
+                    {t.settings.bedrockEdition}
                   </Text>
-                  <Text className="text-sm text-gray-600">Xbox, PlayStation, Mobile, Switch, Windows</Text>
+                  <Text className="text-sm text-gray-600">{t.settings.bedrockDescription}</Text>
                 </View>
               </View>
               {minecraftEdition === "bedrock" && <Ionicons name="checkmark-circle" size={24} color="#2196F3" />}
@@ -88,15 +140,15 @@ export default function SettingsScreen() {
 
           {/* App Data */}
           <View className="px-6 py-6 border-b border-gray-200">
-            <Text className="text-lg font-bold text-gray-800 mb-4">App Data</Text>
+            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.appData}</Text>
 
             <View className="bg-gray-50 rounded-xl p-4 mb-4">
               <View className="flex-row items-center justify-between mb-3">
-                <Text className="text-sm text-gray-600">Saved Projects</Text>
+                <Text className="text-sm text-gray-600">{t.settings.savedProjects}</Text>
                 <Text className="text-base font-semibold text-gray-800">{savedProjects.length}</Text>
               </View>
               <View className="flex-row items-center justify-between">
-                <Text className="text-sm text-gray-600">Recent Searches</Text>
+                <Text className="text-sm text-gray-600">{t.settings.recentSearches}</Text>
                 <Text className="text-base font-semibold text-gray-800">{recentSearches.length}</Text>
               </View>
             </View>
@@ -108,7 +160,7 @@ export default function SettingsScreen() {
               >
                 <View className="flex-row items-center flex-1">
                   <Ionicons name="trash-outline" size={20} color="#EF4444" />
-                  <Text className="text-red-600 font-semibold ml-3">Clear Recent Searches</Text>
+                  <Text className="text-red-600 font-semibold ml-3">{t.settings.clearSearches}</Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="#EF4444" />
               </Pressable>
@@ -117,18 +169,18 @@ export default function SettingsScreen() {
 
           {/* About */}
           <View className="px-6 py-6">
-            <Text className="text-lg font-bold text-gray-800 mb-4">About</Text>
+            <Text className="text-lg font-bold text-gray-800 mb-4">{t.settings.about}</Text>
 
             <View className="bg-[#7CB342]/10 rounded-xl p-4 border-2 border-[#7CB342]/20">
               <View className="items-center mb-4">
-                <Text className="text-3xl font-bold text-[#7CB342] mb-1">CRAFT COMPANION</Text>
+                <Text className="text-3xl font-bold text-[#7CB342] mb-1">{t.onboarding.title}</Text>
                 <View className="w-24 h-1 bg-[#7CB342] rounded-full" />
               </View>
               <Text className="text-sm text-gray-700 text-center leading-6 mb-4">
-                Your ultimate building guide for every Minecraft adventure. Generate detailed build guides, discover crafting recipes, and save your favorite projects.
+                {t.settings.aboutDescription}
               </Text>
               <View className="items-center">
-                <Text className="text-xs text-gray-500">Version 1.0.0</Text>
+                <Text className="text-xs text-gray-500">{t.settings.version} 1.0.0</Text>
               </View>
             </View>
 
@@ -136,7 +188,7 @@ export default function SettingsScreen() {
               <View className="flex-row items-start">
                 <Ionicons name="information-circle" size={20} color="#F59E0B" />
                 <Text className="text-xs text-gray-600 ml-2 flex-1 leading-5">
-                  Craft Companion uses AI to generate build guides. All content is for educational purposes. This is an unofficial app and is not affiliated with Mojang or Microsoft.
+                  {t.settings.disclaimer}
                 </Text>
               </View>
             </View>

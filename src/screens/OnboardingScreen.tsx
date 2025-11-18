@@ -6,11 +6,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useAppStore } from "../state/appStore";
 import { MinecraftEdition } from "../types/minecraft";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function OnboardingScreen() {
   const navigation = useNavigation<NavigationProp>();
+  const t = useTranslation();
   const setMinecraftEdition = useAppStore((s) => s.setMinecraftEdition);
   const setHasCompletedOnboarding = useAppStore((s) => s.setHasCompletedOnboarding);
 
@@ -37,13 +39,13 @@ export default function OnboardingScreen() {
 
           {/* Description */}
           <Text className="text-lg text-white text-center mb-16 px-4 leading-6">
-            Your ultimate building guide for every Minecraft adventure
+            {t.onboarding.subtitle}
           </Text>
 
           {/* Edition Selection */}
           <View className="w-full max-w-md">
             <Text className="text-xl font-semibold text-white text-center mb-6">
-              Which edition do you play?
+              {t.onboarding.whichEdition}
             </Text>
 
             <Pressable
@@ -58,10 +60,10 @@ export default function OnboardingScreen() {
               }}
             >
               <Text className="text-2xl font-bold text-white text-center mb-2">
-                Java Edition
+                {t.onboarding.javaEdition}
               </Text>
               <Text className="text-sm text-gray-200 text-center">
-                PC, Mac, and Linux
+                {t.onboarding.javaDescription}
               </Text>
             </Pressable>
 
@@ -77,17 +79,17 @@ export default function OnboardingScreen() {
               }}
             >
               <Text className="text-2xl font-bold text-white text-center mb-2">
-                Bedrock Edition
+                {t.onboarding.bedrockEdition}
               </Text>
               <Text className="text-sm text-gray-200 text-center">
-                Xbox, PlayStation, Mobile, Switch, Windows
+                {t.onboarding.bedrockDescription}
               </Text>
             </Pressable>
           </View>
 
           {/* Footer Note */}
           <Text className="text-sm text-white/80 text-center mt-12 px-8">
-            All guides and recipes will be tailored to your selected edition
+            {t.onboarding.footerNote}
           </Text>
         </View>
       </SafeAreaView>

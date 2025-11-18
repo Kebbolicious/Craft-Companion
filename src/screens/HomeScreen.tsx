@@ -9,10 +9,12 @@ import { useAppStore } from "../state/appStore";
 import { useProjectsStore } from "../state/projectsStore";
 import { Difficulty, MinecraftEdition } from "../types/minecraft";
 import { generateProjectInfo } from "../api/minecraft-service";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function HomeScreen() {
+  const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const recentSearches = useProjectsStore((s) => s.recentSearches);
@@ -25,7 +27,7 @@ export default function HomeScreen() {
 
   const handleSearch = async () => {
     if (!searchQuery.trim()) {
-      setError("Please enter a project name");
+      setError(t.home.errorEnterProject);
       return;
     }
 
@@ -39,7 +41,7 @@ export default function HomeScreen() {
       setSearchQuery("");
       navigation.navigate("ProjectDetail", { project });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      setError(err instanceof Error ? err.message : t.common.error);
     } finally {
       setIsLoading(false);
     }
@@ -50,9 +52,9 @@ export default function HomeScreen() {
   };
 
   const difficultyOptions: { value: Difficulty; label: string; color: string }[] = [
-    { value: "easy", label: "Easy", color: "#4CAF50" },
-    { value: "medium", label: "Medium", color: "#FF9800" },
-    { value: "hard", label: "Hard", color: "#F44336" },
+    { value: "easy", label: t.home.easy, color: "#4CAF50" },
+    { value: "medium", label: t.home.medium, color: "#FF9800" },
+    { value: "hard", label: t.home.hard, color: "#F44336" },
   ];
 
   const editionBadgeColor = minecraftEdition === "java" ? "#8B4513" : "#2196F3";
@@ -66,7 +68,7 @@ export default function HomeScreen() {
             <View className="px-6 pt-6 pb-4">
               <View className="flex-row items-center justify-between mb-2">
                 <Text className="text-4xl font-bold text-white" style={{ textShadowColor: "rgba(0, 0, 0, 0.3)", textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 }}>
-                  Craft Companion
+                  {t.home.title}
                 </Text>
                 <Pressable onPress={() => navigation.navigate("Settings")} className="p-2">
                   <Ionicons name="settings-outline" size={28} color="white" />
@@ -75,7 +77,7 @@ export default function HomeScreen() {
               <View className="flex-row items-center">
                 <View className="px-3 py-1 rounded-full" style={{ backgroundColor: editionBadgeColor }}>
                   <Text className="text-xs font-semibold text-white">
-                    {minecraftEdition === "java" ? "Java Edition" : "Bedrock Edition"}
+                    {minecraftEdition === "java" ? t.onboarding.javaEdition : t.onboarding.bedrockEdition}
                   </Text>
                 </View>
               </View>
@@ -84,13 +86,13 @@ export default function HomeScreen() {
             {/* Main Content Card */}
             <View className="flex-1 bg-white rounded-t-3xl px-6 pt-8 pb-6" style={{ minHeight: 600 }}>
               {/* Search Section */}
-              <Text className="text-2xl font-bold text-gray-800 mb-4">What do you want to build?</Text>
+              <Text className="text-2xl font-bold text-gray-800 mb-4">{t.home.whatToBuild}</Text>
 
               <View className="bg-gray-100 rounded-xl p-4 mb-4 border-2 border-gray-200">
                 <TextInput
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  placeholder="e.g., iron farm, modern house, redstone door"
+                  placeholder={t.home.searchPlaceholder}
                   placeholderTextColor="#9CA3AF"
                   className="text-base text-gray-800 mb-0"
                   onSubmitEditing={handleSearch}
@@ -101,7 +103,7 @@ export default function HomeScreen() {
               </View>
 
               {/* Difficulty Selection */}
-              <Text className="text-lg font-semibold text-gray-800 mb-3">Difficulty Level</Text>
+              <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.difficultyLevel}</Text>
               <View className="flex-row mb-6">
                 {difficultyOptions.map((option) => (
                   <Pressable
@@ -135,7 +137,7 @@ export default function HomeScreen() {
                 {isLoading ? (
                   <ActivityIndicator color="white" />
                 ) : (
-                  <Text className="text-center text-white font-bold text-lg">Generate Build Guide</Text>
+                  <Text className="text-center text-white font-bold text-lg">{t.home.generateButton}</Text>
                 )}
               </Pressable>
 
@@ -149,7 +151,7 @@ export default function HomeScreen() {
               {/* Recent Searches */}
               {recentSearches.length > 0 && (
                 <View className="mt-4">
-                  <Text className="text-lg font-semibold text-gray-800 mb-3">Recent Searches</Text>
+                  <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.recentSearches}</Text>
                   <View className="flex-row flex-wrap">
                     {recentSearches.slice(0, 6).map((search, index) => (
                       <Pressable
@@ -167,7 +169,7 @@ export default function HomeScreen() {
 
               {/* Quick Actions */}
               <View className="mt-8">
-                <Text className="text-lg font-semibold text-gray-800 mb-3">Quick Access</Text>
+                <Text className="text-lg font-semibold text-gray-800 mb-3">{t.home.quickAccess}</Text>
                 <View className="flex-row">
                   <Pressable
                     onPress={() => navigation.navigate("CraftingTable")}
@@ -181,7 +183,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="grid-outline" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Crafting Table</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.craftingTable}</Text>
                   </Pressable>
 
                   <Pressable
@@ -196,7 +198,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Ionicons name="bookmark-outline" size={32} color="white" />
-                    <Text className="text-white font-semibold mt-2 text-center">Saved Projects</Text>
+                    <Text className="text-white font-semibold mt-2 text-center">{t.home.savedProjects}</Text>
                   </Pressable>
                 </View>
               </View>

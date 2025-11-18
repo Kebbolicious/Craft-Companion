@@ -8,6 +8,12 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 
 ## Features
 
+### 🌍 Multilingual Support
+- Available in English and German
+- Automatically detects device language
+- Manual language switching in Settings
+- All content fully localized
+
 ### 🎮 Edition-Specific Content
 - Choose between Java Edition or Bedrock Edition
 - All build guides and recipes are tailored to your selected edition
@@ -32,6 +38,7 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - View all saved projects in one place
 
 ### ⚙️ Settings
+- Switch between English and German languages
 - Switch between Java and Bedrock editions
 - View app statistics (saved projects, searches)
 - Clear recent search history
@@ -42,6 +49,7 @@ Craft Companion is a mobile app built with React Native and Expo that helps Mine
 - **Framework**: React Native 0.76.7 with Expo SDK 53
 - **Navigation**: React Navigation (Native Stack, Bottom Tabs)
 - **State Management**: Zustand with AsyncStorage persistence
+- **Internationalization**: Custom i18n implementation with device locale detection
 - **Styling**: NativeWind (TailwindCSS for React Native)
 - **AI Integration**: OpenAI GPT-4o for generating build guides
 - **Icons**: @expo/vector-icons (Ionicons)
@@ -56,6 +64,12 @@ src/
 │   ├── openai.ts                 # OpenAI client
 │   └── grok.ts                   # Grok client
 ├── components/                   # Reusable components (future)
+├── hooks/
+│   └── useTranslation.ts         # i18n translation hook
+├── i18n/
+│   ├── index.ts                  # i18n configuration
+│   ├── en.ts                     # English translations
+│   └── de.ts                     # German translations
 ├── navigation/
 │   └── RootNavigator.tsx         # Main navigation stack
 ├── screens/
@@ -67,6 +81,7 @@ src/
 │   └── SettingsScreen.tsx        # App settings
 ├── state/
 │   ├── appStore.ts               # App-level state (edition, onboarding)
+│   ├── languageStore.ts          # Language preference state
 │   └── projectsStore.ts          # Projects state (saved, searches)
 ├── types/
 │   ├── ai.ts                     # AI service types
@@ -86,8 +101,21 @@ The app uses OpenAI's GPT-4o model to generate detailed, edition-specific build 
 
 ### State Management
 - **App Store**: Manages global app state (Minecraft edition, onboarding status)
+- **Language Store**: Manages language preference with device locale detection
 - **Projects Store**: Manages project-related data (saved projects, recent searches)
-- Both stores persist to AsyncStorage for data retention between sessions
+- All stores persist to AsyncStorage for data retention between sessions
+
+### Internationalization (i18n)
+The app supports multiple languages with:
+- Automatic device language detection on first launch
+- Manual language selection in Settings
+- Complete translation coverage across all screens
+- Type-safe translation keys using TypeScript
+- Easy to add new languages by creating new translation files
+
+Currently supported languages:
+- English (en)
+- German (de)
 
 ### Difficulty Levels
 - **Easy**: Simple, beginner-friendly builds that are quick to construct

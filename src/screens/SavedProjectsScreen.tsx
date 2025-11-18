@@ -6,10 +6,12 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useProjectsStore } from "../state/projectsStore";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 export default function SavedProjectsScreen() {
+  const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const savedProjects = useProjectsStore((s) => s.savedProjects);
   const removeSavedProject = useProjectsStore((s) => s.removeSavedProject);
@@ -58,16 +60,16 @@ export default function SavedProjectsScreen() {
             <Ionicons name="arrow-back" size={24} color="white" />
           </Pressable>
           <Ionicons name="bookmark" size={28} color="white" />
-          <Text className="text-2xl font-bold text-white ml-3">Saved Projects</Text>
+          <Text className="text-2xl font-bold text-white ml-3">{t.savedProjects.title}</Text>
         </View>
 
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
           {savedProjects.length === 0 ? (
             <View className="flex-1 items-center justify-center px-6 py-20">
               <Ionicons name="bookmark-outline" size={80} color="#D1D5DB" />
-              <Text className="text-xl font-semibold text-gray-400 mt-6 mb-2">No saved projects yet</Text>
+              <Text className="text-xl font-semibold text-gray-400 mt-6 mb-2">{t.savedProjects.noProjects}</Text>
               <Text className="text-base text-gray-400 text-center">
-                Projects you save will appear here for quick access
+                {t.savedProjects.noProjectsDescription}
               </Text>
               <Pressable
                 onPress={() => navigation.navigate("Home")}
@@ -80,13 +82,13 @@ export default function SavedProjectsScreen() {
                   elevation: 4,
                 }}
               >
-                <Text className="text-white font-semibold text-lg">Start Building</Text>
+                <Text className="text-white font-semibold text-lg">{t.savedProjects.startBuilding}</Text>
               </Pressable>
             </View>
           ) : (
             <View className="px-4 py-6">
               <Text className="text-sm text-gray-600 mb-4">
-                {savedProjects.length} {savedProjects.length === 1 ? "project" : "projects"} saved
+                {savedProjects.length} {savedProjects.length === 1 ? t.savedProjects.projectSaved : t.savedProjects.projectsSaved}
               </Text>
 
               {savedProjects.map((project) => (
@@ -146,13 +148,13 @@ export default function SavedProjectsScreen() {
                       <View className="flex-row items-center">
                         <Ionicons name="cube-outline" size={16} color="#7CB342" />
                         <Text className="text-sm text-gray-600 ml-1">
-                          {project.materials.length} materials
+                          {project.materials.length} {t.savedProjects.materials}
                         </Text>
                       </View>
                       <View className="flex-row items-center">
                         <Ionicons name="list-outline" size={16} color="#7CB342" />
                         <Text className="text-sm text-gray-600 ml-1">
-                          {project.steps.length} steps
+                          {project.steps.length} {t.savedProjects.steps}
                         </Text>
                       </View>
                       <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />

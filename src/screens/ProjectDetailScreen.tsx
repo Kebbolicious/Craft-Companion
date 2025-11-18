@@ -7,11 +7,13 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/RootNavigator";
 import { useProjectsStore } from "../state/projectsStore";
 import { Project } from "../types/minecraft";
+import { useTranslation } from "../hooks/useTranslation";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ProjectDetailRouteProp = RouteProp<RootStackParamList, "ProjectDetail">;
 
 export default function ProjectDetailScreen() {
+  const t = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<ProjectDetailRouteProp>();
   const { project } = route.params;
@@ -101,7 +103,7 @@ export default function ProjectDetailScreen() {
             {project.efficiency && (
               <View className="mt-3 bg-white/20 rounded-lg p-3">
                 <Text className="text-white text-sm">
-                  <Text className="font-semibold">Efficiency: </Text>
+                  <Text className="font-semibold">{t.projectDetail.efficiency}: </Text>
                   {project.efficiency}
                 </Text>
               </View>
@@ -110,7 +112,7 @@ export default function ProjectDetailScreen() {
 
           {/* Materials Section */}
           <View className="px-6 py-6 bg-gray-50 border-b-4 border-[#8B4513]">
-            <Text className="text-2xl font-bold text-gray-800 mb-4">Materials Needed</Text>
+            <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.materialsNeeded}</Text>
             <View className="bg-white rounded-xl p-4 border-2 border-gray-200">
               {project.materials.map((material, index) => (
                 <View
@@ -128,7 +130,7 @@ export default function ProjectDetailScreen() {
 
           {/* Build Steps */}
           <View className="px-6 py-6">
-            <Text className="text-2xl font-bold text-gray-800 mb-4">Build Steps</Text>
+            <Text className="text-2xl font-bold text-gray-800 mb-4">{t.projectDetail.buildSteps}</Text>
             {project.steps.map((step) => {
               const isExpanded = expandedSteps.has(step.id);
               return (
@@ -161,7 +163,7 @@ export default function ProjectDetailScreen() {
                             <View className="flex-row items-start">
                               <Ionicons name="bulb-outline" size={18} color="#F59E0B" />
                               <Text className="text-sm text-gray-700 ml-2 flex-1">
-                                <Text className="font-semibold">Tip: </Text>
+                                <Text className="font-semibold">{t.projectDetail.tip}: </Text>
                                 {step.tip}
                               </Text>
                             </View>
