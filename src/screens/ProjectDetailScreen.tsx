@@ -31,10 +31,10 @@ export default function ProjectDetailScreen() {
   const minecraftEdition = useAppStore((s) => s.minecraftEdition);
   const language = useLanguageStore((s) => s.language);
 
-  const getProgress = useProgressStore((s) => s.getProgress);
   const toggleStepProgress = useProgressStore((s) => s.toggleStep);
   const toggleMaterial = useProgressStore((s) => s.toggleMaterial);
   const initializeProgress = useProgressStore((s) => s.initializeProgress);
+  const buildProgress = useProgressStore((s) => s.buildProgress.find((p) => p.projectId === project.id));
 
   const username = useUserStore((s) => s.username);
   const registerUsername = useUserStore((s) => s.registerUsername);
@@ -48,8 +48,8 @@ export default function ProjectDetailScreen() {
   const tips = React.useMemo(() => allTips.filter((t) => t.projectId === project.id), [allTips, project.id]);
 
   const isSaved = savedProjects.some((p) => p.id === project.id);
-  const buildProgress = getProgress(project.id);
   const theme = getThemeColors(isDarkMode);
+
 
   const [isUsernameModalVisible, setIsUsernameModalVisible] = useState(false);
   const [usernameInput, setUsernameInput] = useState("");
@@ -386,29 +386,29 @@ export default function ProjectDetailScreen() {
             <View style={{ backgroundColor: theme.card, borderColor: theme.cardBorder }} className="rounded-xl p-4 border-2">
               {project.materials.map((material, index) => {
                 const isChecked = buildProgress?.checkedMaterials.includes(material.id) || false;
+                console.log("Material:", material.name, "ID:", material.id, "Checked:", isChecked);
                 return (
                   <View
                     key={material.id}
                     style={{ borderBottomColor: theme.border }}
                     className={`flex-row items-center justify-between py-3 ${index < project.materials.length - 1 ? "border-b" : ""}`}
                   >
-                    <Pressable
-                      onPress={() => toggleMaterial(project.id, material.id)}
-                      className="flex-row items-center flex-1"
-                    >
+                    <View className="flex-row items-center flex-1">
                       <Pressable
-                        onPress={() => toggleMaterial(project.id, material.id)}
-                        className={`w-6 h-6 rounded border-2 items-center justify-center mr-3 ${
-                          isChecked ? "bg-[#7CB342] border-[#7CB342]" : ""
-                        }`}
+                        onPress={() => {
+                          console.log("Checkbox pressed for:", material.name, "ID:", material.id);
+                          toggleMaterial(project.id, material.id);
+                        }}
+                        className="w-6 h-6 rounded border-2 items-center justify-center mr-3"
                         style={{ backgroundColor: isChecked ? "#7CB342" : theme.card, borderColor: isChecked ? "#7CB342" : theme.border }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                       >
                         {isChecked && <Ionicons name="checkmark" size={16} color="white" />}
                       </Pressable>
                       <Text style={{ color: isChecked ? theme.textMuted : theme.text }} className={`text-base flex-1 ${isChecked ? "line-through" : ""}`}>
                         {material.name}
                       </Text>
-                    </Pressable>
+                    </View>
                     <View className="flex-row items-center ml-2">
                       <Pressable
                         onPress={() => handleMaterialCalculator(material.name, material.quantity)}
