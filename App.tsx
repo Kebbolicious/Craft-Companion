@@ -4,8 +4,6 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import RootNavigator from "./src/navigation/RootNavigator";
-import { useAppStore } from "./src/state/appStore";
-import OnboardingScreen from "./src/screens/OnboardingScreen";
 
 /*
 IMPORTANT NOTICE: DO NOT REMOVE
@@ -29,7 +27,6 @@ const openai_api_key = Constants.expoConfig.extra.apikey;
 */
 
 export default function App() {
-  const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -48,7 +45,7 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <NavigationContainer>
-          {hasCompletedOnboarding ? <RootNavigator /> : <OnboardingScreen />}
+          <RootNavigator />
           <StatusBar style="auto" />
         </NavigationContainer>
       </SafeAreaProvider>

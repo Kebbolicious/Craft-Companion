@@ -1,6 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { Project } from "../types/minecraft";
+import { useAppStore } from "../state/appStore";
 
 // Import screens
 import HomeScreen from "../screens/HomeScreen";
@@ -22,15 +23,18 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function RootNavigator() {
+  const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding);
+
   return (
     <Stack.Navigator
+      initialRouteName={hasCompletedOnboarding ? "Home" : "Onboarding"}
       screenOptions={{
         headerShown: false,
         animation: "slide_from_right",
       }}
     >
-      <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} />
       <Stack.Screen name="CraftingTable" component={CraftingTableScreen} />
       <Stack.Screen name="SavedProjects" component={SavedProjectsScreen} />
