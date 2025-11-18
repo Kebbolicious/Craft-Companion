@@ -41,9 +41,11 @@ export default function ProjectDetailScreen() {
   const isUsernameTaken = useUserStore((s) => s.isUsernameTaken);
   const isDarkMode = useUserStore((s) => s.isDarkMode);
 
-  const tips = useCommunityStore((s) => s.getTipsForProject(project.id));
+  const allTips = useCommunityStore((s) => s.tips);
   const addTip = useCommunityStore((s) => s.addTip);
   const deleteTip = useCommunityStore((s) => s.deleteTip);
+
+  const tips = React.useMemo(() => allTips.filter((t) => t.projectId === project.id), [allTips, project.id]);
 
   const isSaved = savedProjects.some((p) => p.id === project.id);
   const buildProgress = getProgress(project.id);
