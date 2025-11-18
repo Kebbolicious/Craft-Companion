@@ -4,9 +4,9 @@ import { generateImage } from "../api/image-generation";
 const CACHE_KEY_PREFIX = "minecraft_item_image_";
 const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
-const RATE_LIMIT_DURATION = 30 * 1000; // 30 second cooldown after rate limit
+const RATE_LIMIT_DURATION = 10 * 1000; // 10 second cooldown after rate limit (reduced from 30s)
 const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
-const DELAY_BETWEEN_REQUESTS = 3000; // 3 seconds between each generation to avoid rate limits
+const DELAY_BETWEEN_REQUESTS = 1500; // 1.5 seconds between each generation (reduced from 3s)
 
 interface CachedImage {
   url: string;
@@ -99,13 +99,13 @@ async function generateImageDirectly(itemName: string): Promise<string> {
 
   console.log(`[Minecraft Image Cache] Generating AI image for: ${itemName} (${englishName})`);
 
-  // Improved prompt for more accurate Minecraft item rendering
-  const prompt = `Minecraft game item icon: ${englishName}. Exact replica of official Minecraft texture, 16x16 pixel art style, clean blocky design, vibrant colors, transparent PNG background, centered, perfect square aspect ratio, recognizable as ${englishName} from Minecraft Java Edition`;
+  // Optimized prompt for faster generation while maintaining quality
+  const prompt = `Minecraft ${englishName} item icon, 16x16 pixel art, game texture, transparent background`;
 
   try {
     const imageUrl = await generateImage(prompt, {
       size: "1024x1024",
-      quality: "high",
+      quality: "medium", // Changed from "high" to "medium" for faster generation
       format: "png",
       background: "transparent",
     });
@@ -127,10 +127,10 @@ async function generateImageDirectly(itemName: string): Promise<string> {
   } catch (error: any) {
     // Check if it's a 429 rate limit error
     if (error.message && error.message.includes("429")) {
-      console.log(`[Minecraft Image Cache] Hit rate limit for: ${itemName}, will retry after cooldown`);
+      console.log(`[Minecraft Image Cache] Hit rate limit for: ${itemName}, retrying after short cooldown`);
       await updateRateLimit(true);
 
-      // Wait for cooldown period and retry
+      // Wait for shorter cooldown period and retry
       console.log(`[Queue] Waiting for rate limit cooldown (${RATE_LIMIT_DURATION}ms)...`);
       await new Promise(resolve => setTimeout(resolve, RATE_LIMIT_DURATION));
 

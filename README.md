@@ -37,10 +37,11 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - Complete materials list with authentic pixelated item icons
 - **AI-first approach**: All item images are generated using OpenAI's image generation API to replicate official Minecraft textures
 - **Enhanced accuracy**: German item names automatically translated to English for better AI generation
-- **Smart queue system**: Images generate one at a time with 3-second delays to avoid rate limits - ALL images will eventually be generated
+- **Optimized for speed**: Medium quality generation with 1.5s delays between requests for faster loading
+- **Smart queue system**: Images generate one at a time - ALL images will eventually be generated
 - **Intelligent caching**: Generated images are cached for 7 days for instant loading on future views
-- **Auto-retry on rate limit**: If rate limited, automatically waits and retries until successful
-- **No placeholders needed**: Shows loading indicator while in queue, then displays beautiful AI-generated image
+- **Quick retry on rate limit**: If rate limited, automatically waits 10 seconds and retries
+- **Patient loading**: Shows loading indicator while in queue, then displays AI-generated image
 - Edition-specific recipes
 - **Nested recipe exploration**: Tap on any material to view its crafting recipe
 - **Smart fuzzy search**: Get suggestions for similar items when search doesn match exactly
