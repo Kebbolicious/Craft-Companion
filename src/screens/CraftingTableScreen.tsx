@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Modal } from "react-native";
+import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Keyboard, Modal, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -13,6 +13,7 @@ import { CraftingRecipe } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
 import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
+import { getMinecraftItemImageSmart } from "../utils/minecraft-images";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -102,9 +103,16 @@ export default function CraftingTableScreen() {
                   style={{ backgroundColor: theme.card, borderColor: theme.border }}
                 >
                   {cell && cell !== "null" && (
-                    <Text className={`${textSize} text-center`} numberOfLines={2} style={{ color: theme.textSecondary }}>
-                      {cell}
-                    </Text>
+                    <View className="items-center justify-center flex-1 w-full">
+                      <Image
+                        source={{ uri: getMinecraftItemImageSmart(cell) }}
+                        className={isMini ? "w-8 h-8" : "w-10 h-10"}
+                        resizeMode="contain"
+                      />
+                      <Text className={`${textSize} text-center mt-1`} numberOfLines={isMini ? 1 : 2} style={{ color: theme.textSecondary }}>
+                        {cell}
+                      </Text>
+                    </View>
                   )}
                 </View>
               ))}
@@ -158,8 +166,13 @@ export default function CraftingTableScreen() {
                           style={index < nestedRecipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
-                            <Ionicons name="search" size={16} color="#7CB342" />
-                            <Text className="text-base ml-2" style={{ color: theme.text }}>{material.name}</Text>
+                            <Image
+                              source={{ uri: getMinecraftItemImageSmart(material.name) }}
+                              className="w-8 h-8 mr-2"
+                              resizeMode="contain"
+                            />
+                            <Text className="text-base ml-1" style={{ color: theme.text }}>{material.name}</Text>
+                            <Ionicons name="search" size={14} color="#7CB342" style={{ marginLeft: 6 }} />
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>
@@ -308,8 +321,13 @@ export default function CraftingTableScreen() {
                           style={index < recipe.materials.length - 1 ? { borderBottomWidth: 1, borderBottomColor: theme.border } : undefined}
                         >
                           <View className="flex-row items-center flex-1">
-                            <Ionicons name="search" size={16} color="#7CB342" />
-                            <Text className="text-base ml-2" style={{ color: theme.text }}>{material.name}</Text>
+                            <Image
+                              source={{ uri: getMinecraftItemImageSmart(material.name) }}
+                              className="w-8 h-8 mr-2"
+                              resizeMode="contain"
+                            />
+                            <Text className="text-base ml-1" style={{ color: theme.text }}>{material.name}</Text>
+                            <Ionicons name="search" size={14} color="#7CB342" style={{ marginLeft: 6 }} />
                           </View>
                           <View className="bg-[#7CB342] rounded-full px-3 py-1">
                             <Text className="text-white font-semibold">{material.quantity}</Text>

@@ -16,6 +16,7 @@ import { Project, CraftingRecipe, CommunityTip } from "../types/minecraft";
 import { useTranslation } from "../hooks/useTranslation";
 import { getThemeColors } from "../utils/theme";
 import { triggerSuccessHaptic, triggerErrorHaptic } from "../utils/haptics";
+import { getMinecraftItemImageSmart } from "../utils/minecraft-images";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 type ProjectDetailRouteProp = RouteProp<RootStackParamList, "ProjectDetail">;
@@ -72,6 +73,7 @@ export default function ProjectDetailScreen() {
   const [projectImageUrl, setProjectImageUrl] = useState<string | undefined>(project.imageUrl);
   const [isLoadingImage, setIsLoadingImage] = useState(false);
   const [imageLoadError, setImageLoadError] = useState(false);
+  const [isImageModalVisible, setIsImageModalVisible] = useState(false);
 
   React.useEffect(() => {
     initializeProgress(project.id);
@@ -451,16 +453,18 @@ export default function ProjectDetailScreen() {
                     <Text style={{ color: theme.textSecondary }} className="mt-2 text-sm">{t.projectDetail.generatingImage || "Generating image..."}</Text>
                   </View>
                 ) : projectImageUrl ? (
-                  <Image
-                    source={{ uri: projectImageUrl }}
-                    className="w-full h-64"
-                    resizeMode="cover"
-                    onError={(error) => {
-                      console.error("Image load error:", error.nativeEvent.error);
-                      setImageLoadError(true);
-                      setProjectImageUrl(undefined);
-                    }}
-                  />
+                  <Pressable onPress={() => setIsImageModalVisible(true)}>
+                    <Image
+                      source={{ uri: projectImageUrl }}
+                      className="w-full h-64"
+                      resizeMode="cover"
+                      onError={(error) => {
+                        console.error("Image load error:", error.nativeEvent.error);
+                        setImageLoadError(true);
+                        setProjectImageUrl(undefined);
+                      }}
+                    />
+                  </Pressable>
                 ) : null}
               </View>
               {!isLoadingImage && projectImageUrl && (
@@ -490,6 +494,11 @@ export default function ProjectDetailScreen() {
                       >
                         {isChecked && <Ionicons name="checkmark" size={16} color="white" />}
                       </Pressable>
+                      <Image
+                        source={{ uri: getMinecraftItemImageSmart(material.name) }}
+                        className="w-8 h-8 mr-2"
+                        resizeMode="contain"
+                      />
                       <Text style={{ color: isChecked ? theme.textMuted : theme.text }} className={`text-base flex-1 ${isChecked ? "line-through" : ""}`}>
                         {material.name}
                       </Text>
@@ -859,6 +868,29 @@ export default function ProjectDetailScreen() {
             </View>
           </ScrollView>
         </SafeAreaView>
+      </Modal>
+
+      {/* Full-Screen Image Modal */}
+      <Modal visible={isImageModalVisible} animationType="fade" transparent onRequestClose={() => setIsImageModalVisible(false)}>
+        <View className="flex-1 bg-black">
+          <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
+            <View className="flex-row items-center justify-between px-4 py-3">
+              <Text className="text-xl font-bold text-white flex-1">{project.name}</Text>
+              <Pressable onPress={() => setIsImageModalVisible(false)} className="p-2">
+                <Ionicons name="close" size={28} color="white" />
+              </Pressable>
+            </View>
+            <View className="flex-1 items-center justify-center">
+              {projectImageUrl && (
+                <Image
+                  source={{ uri: projectImageUrl }}
+                  className="w-full h-full"
+                  resizeMode="contain"
+                />
+              )}
+            </View>
+          </SafeAreaView>
+        </View>
       </Modal>
     </View>
   );
