@@ -6,6 +6,7 @@ const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
 const RATE_LIMIT_DURATION = 30 * 1000; // 30 second cooldown after rate limit
 const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
+const DELAY_BETWEEN_REQUESTS = 3000; // 3 seconds between each generation to avoid rate limits
 
 interface CachedImage {
   url: string;
@@ -18,8 +19,14 @@ interface RateLimitInfo {
   isRateLimited: boolean;
 }
 
+interface QueueItem {
+  itemName: string;
+  resolve: (url: string) => void;
+  reject: (error: Error) => void;
+}
+
 // Queue for managing image generation requests
-let generationQueue: string[] = [];
+let generationQueue: QueueItem[] = [];
 let isProcessingQueue = false;
 
 // German to English mappings for accurate image generation
@@ -49,6 +56,92 @@ const itemNameMappings: Record<string, string> = {
   "schwert": "sword",
   "bogen": "bow",
 };
+
+/**
+ * Process the queue one item at a time with delays
+ */
+async function processQueue(): Promise<void> {
+  if (isProcessingQueue || generationQueue.length === 0) {
+    return;
+  }
+
+  isProcessingQueue = true;
+
+  while (generationQueue.length > 0) {
+    const item = generationQueue.shift();
+    if (!item) break;
+
+    try {
+      console.log(`[Queue] Processing: ${item.itemName} (${generationQueue.length} remaining in queue)`);
+      const url = await generateImageDirectly(item.itemName);
+      item.resolve(url);
+    } catch (error) {
+      item.reject(error as Error);
+    }
+
+    // Wait before processing next item to avoid rate limits
+    if (generationQueue.length > 0) {
+      console.log(`[Queue] Waiting ${DELAY_BETWEEN_REQUESTS}ms before next generation...`);
+      await new Promise(resolve => setTimeout(resolve, DELAY_BETWEEN_REQUESTS));
+    }
+  }
+
+  isProcessingQueue = false;
+}
+
+/**
+ * Actually generate the image (called by queue processor)
+ */
+async function generateImageDirectly(itemName: string): Promise<string> {
+  // Translate German to English for better AI generation
+  const normalizedName = itemName.toLowerCase().trim();
+  const englishName = itemNameMappings[normalizedName] || itemName;
+
+  console.log(`[Minecraft Image Cache] Generating AI image for: ${itemName} (${englishName})`);
+
+  // Improved prompt for more accurate Minecraft item rendering
+  const prompt = `Minecraft game item icon: ${englishName}. Exact replica of official Minecraft texture, 16x16 pixel art style, clean blocky design, vibrant colors, transparent PNG background, centered, perfect square aspect ratio, recognizable as ${englishName} from Minecraft Java Edition`;
+
+  try {
+    const imageUrl = await generateImage(prompt, {
+      size: "1024x1024",
+      quality: "high",
+      format: "png",
+      background: "transparent",
+    });
+
+    // Update rate limit counter for successful request
+    await updateRateLimit(false);
+
+    // Cache the generated image
+    const cacheKey = `${CACHE_KEY_PREFIX}${itemName.toLowerCase()}`;
+    const cacheData: CachedImage = {
+      url: imageUrl,
+      timestamp: Date.now(),
+    };
+
+    await AsyncStorage.setItem(cacheKey, JSON.stringify(cacheData));
+    console.log(`[Minecraft Image Cache] Cached AI-generated image for: ${itemName}`);
+
+    return imageUrl;
+  } catch (error: any) {
+    // Check if it's a 429 rate limit error
+    if (error.message && error.message.includes("429")) {
+      console.log(`[Minecraft Image Cache] Hit rate limit for: ${itemName}, will retry after cooldown`);
+      await updateRateLimit(true);
+
+      // Wait for cooldown period and retry
+      console.log(`[Queue] Waiting for rate limit cooldown (${RATE_LIMIT_DURATION}ms)...`);
+      await new Promise(resolve => setTimeout(resolve, RATE_LIMIT_DURATION));
+
+      // Retry the generation
+      return generateImageDirectly(itemName);
+    }
+
+    console.error(`[Minecraft Image Cache] Error generating image for ${itemName}:`, error);
+    throw error;
+  }
+}
 
 /**
  * Check if we're currently rate limited
@@ -119,7 +212,7 @@ async function updateRateLimit(isError429: boolean = false): Promise<void> {
 
 /**
  * Generate a Minecraft-style item image using AI
- * Creates a pixelated, 16x16 style Minecraft item icon
+ * Uses queue system to prevent rate limits
  */
 export async function generateMinecraftItemImage(itemName: string): Promise<string> {
   // Check cache first
@@ -141,58 +234,14 @@ export async function generateMinecraftItemImage(itemName: string): Promise<stri
     console.error(`[Minecraft Image Cache] Error reading cache for ${itemName}:`, error);
   }
 
-  // Check if we're rate limited
-  const isRateLimited = await checkRateLimit();
-  if (isRateLimited) {
-    console.log(`[Minecraft Image Cache] Rate limited, skipping generation for: ${itemName}`);
-    throw new Error("RATE_LIMITED");
-  }
+  // Add to queue and return a promise
+  return new Promise<string>((resolve, reject) => {
+    console.log(`[Queue] Adding ${itemName} to generation queue`);
+    generationQueue.push({ itemName, resolve, reject });
 
-  // Translate German to English for better AI generation
-  const normalizedName = itemName.toLowerCase().trim();
-  const englishName = itemNameMappings[normalizedName] || itemName;
-
-  // Generate new image if not in cache or expired
-  console.log(`[Minecraft Image Cache] Generating AI image for: ${itemName} (${englishName})`);
-
-  // Improved prompt for more accurate Minecraft item rendering
-  const prompt = `Minecraft game item icon: ${englishName}. Exact replica of official Minecraft texture, 16x16 pixel art style, clean blocky design, vibrant colors, transparent PNG background, centered, perfect square aspect ratio, recognizable as ${englishName} from Minecraft Java Edition`;
-
-  try {
-    // Add small delay to avoid overwhelming the API
-    await new Promise(resolve => setTimeout(resolve, 200));
-
-    const imageUrl = await generateImage(prompt, {
-      size: "1024x1024",
-      quality: "high",
-      format: "png",
-      background: "transparent",
-    });
-
-    // Update rate limit counter for successful request
-    await updateRateLimit(false);
-
-    // Cache the generated image
-    const cacheData: CachedImage = {
-      url: imageUrl,
-      timestamp: Date.now(),
-    };
-
-    await AsyncStorage.setItem(cacheKey, JSON.stringify(cacheData));
-    console.log(`[Minecraft Image Cache] Cached AI-generated image for: ${itemName}`);
-
-    return imageUrl;
-  } catch (error: any) {
-    // Check if it's a 429 rate limit error
-    if (error.message && error.message.includes("429")) {
-      console.log(`[Minecraft Image Cache] Hit rate limit for: ${itemName}`);
-      await updateRateLimit(true);
-      throw new Error("RATE_LIMITED");
-    }
-
-    console.error(`[Minecraft Image Cache] Error generating image for ${itemName}:`, error);
-    throw error;
-  }
+    // Start processing queue if not already processing
+    processQueue();
+  });
 }
 
 /**

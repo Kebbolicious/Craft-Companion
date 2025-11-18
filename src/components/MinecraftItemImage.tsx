@@ -44,23 +44,26 @@ export default function MinecraftItemImage({ itemName, size }: MinecraftItemImag
 
   // Generate AI image on mount
   useEffect(() => {
+    let isMounted = true;
+
     generateMinecraftItemImage(itemName)
       .then((url) => {
-        setAiImageUrl(url);
-        setIsGenerating(false);
+        if (isMounted) {
+          setAiImageUrl(url);
+          setIsGenerating(false);
+        }
       })
       .catch((error) => {
-        setIsGenerating(false);
-
-        // If rate limited, show placeholder instead (this is expected behavior)
-        if (error.message === "RATE_LIMITED") {
-          console.log(`[Minecraft Image] Rate limited, showing placeholder for: ${itemName}`);
-          setShowPlaceholder(true);
-        } else {
+        if (isMounted) {
           console.error(`Failed to generate AI image for ${itemName}:`, error);
+          setIsGenerating(false);
           setShowPlaceholder(true);
         }
       });
+
+    return () => {
+      isMounted = false;
+    };
   }, [itemName]);
 
   // Show simple placeholder if rate limited or error
