@@ -730,10 +730,10 @@ export default function ProjectDetailScreen() {
                   ))}
                 </View>
 
-                <View style={{ backgroundColor: "#E3F2FD", borderColor: "#2196F3" }} className="rounded-xl p-4 mt-4 border-l-4">
+                <View className="rounded-xl p-4 mt-4 border-l-4" style={{ backgroundColor: isDarkMode ? "#1E3A8A" : "#E3F2FD", borderColor: "#2196F3" }}>
                   <View className="flex-row items-start">
                     <Ionicons name="bulb" size={18} color="#2196F3" />
-                    <Text style={{ color: theme.textSecondary }} className="text-xs ml-2 flex-1 leading-5">
+                    <Text className="text-xs ml-2 flex-1 leading-5" style={{ color: isDarkMode ? "#BFDBFE" : "#1E40AF" }}>
                       {t.projectDetail.calculatorTip || "Tip: This calculator breaks down complex recipes into their base materials, so you know exactly what to collect!"}
                     </Text>
                   </View>
