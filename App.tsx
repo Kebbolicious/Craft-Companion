@@ -4,6 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { NavigationContainer } from "@react-navigation/native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import RootNavigator from "./src/navigation/RootNavigator";
+import { preCacheCommonItems } from "./src/utils/minecraft-image-cache";
 
 /*
 IMPORTANT NOTICE: DO NOT REMOVE
@@ -33,6 +34,12 @@ export default function App() {
     // Allow time for the store to rehydrate from AsyncStorage
     const timer = setTimeout(() => {
       setIsReady(true);
+
+      // Start pre-caching common Minecraft items in the background
+      // This runs slowly over time to avoid rate limits
+      preCacheCommonItems().catch((error) => {
+        console.log("[App] Pre-cache failed, will retry on next app launch:", error);
+      });
     }, 100);
     return () => clearTimeout(timer);
   }, []);

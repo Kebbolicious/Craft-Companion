@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { generateImage } from "../api/image-generation";
+import { COMMON_MINECRAFT_ITEMS, GERMAN_COMMON_ITEMS } from "./minecraft-common-items";
 
 const CACHE_KEY_PREFIX = "minecraft_item_image_";
 const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -7,6 +8,7 @@ const RATE_LIMIT_KEY = "minecraft_image_rate_limit";
 const RATE_LIMIT_DURATION = 10 * 1000; // 10 second cooldown after rate limit (reduced from 30s)
 const MAX_REQUESTS_PER_MINUTE = 10; // Limit to 10 requests per minute
 const DELAY_BETWEEN_REQUESTS = 1500; // 1.5 seconds between each generation (reduced from 3s)
+const PRECACHE_STATUS_KEY = "minecraft_precache_status";
 
 interface CachedImage {
   url: string;
@@ -255,5 +257,80 @@ export async function clearMinecraftImageCache(): Promise<void> {
     console.log(`[Minecraft Image Cache] Cleared ${cacheKeys.length} cached images`);
   } catch (error) {
     console.error("[Minecraft Image Cache] Error clearing cache:", error);
+  }
+}
+
+/**
+ * Check if an item is already cached
+ */
+async function isItemCached(itemName: string): Promise<boolean> {
+  const cacheKey = `${CACHE_KEY_PREFIX}${itemName.toLowerCase()}`;
+  try {
+    const cachedData = await AsyncStorage.getItem(cacheKey);
+    if (cachedData) {
+      const cached: CachedImage = JSON.parse(cachedData);
+      const age = Date.now() - cached.timestamp;
+      return age < CACHE_EXPIRY_MS;
+    }
+    return false;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Pre-cache common Minecraft items in the background
+ * This runs slowly over time to avoid rate limits
+ */
+export async function preCacheCommonItems(): Promise<void> {
+  try {
+    // Check if we've already started pre-caching
+    const status = await AsyncStorage.getItem(PRECACHE_STATUS_KEY);
+    if (status === "completed") {
+      console.log("[Pre-cache] Common items already cached");
+      return;
+    }
+
+    console.log("[Pre-cache] Starting background pre-cache of common Minecraft items...");
+
+    // Combine English and German common items
+    const allCommonItems = [...COMMON_MINECRAFT_ITEMS, ...GERMAN_COMMON_ITEMS];
+
+    // Filter out items that are already cached
+    const itemsToCache: string[] = [];
+    for (const item of allCommonItems) {
+      const isCached = await isItemCached(item);
+      if (!isCached) {
+        itemsToCache.push(item);
+      }
+    }
+
+    console.log(`[Pre-cache] Found ${itemsToCache.length} items to pre-cache out of ${allCommonItems.length} total`);
+
+    if (itemsToCache.length === 0) {
+      await AsyncStorage.setItem(PRECACHE_STATUS_KEY, "completed");
+      return;
+    }
+
+    // Add items to queue for background generation
+    for (const item of itemsToCache) {
+      // Check cache again (might have been added by user interaction)
+      const isCached = await isItemCached(item);
+      if (!isCached) {
+        console.log(`[Pre-cache] Queueing ${item} for background generation`);
+        generateMinecraftItemImage(item).catch((error) => {
+          console.log(`[Pre-cache] Failed to cache ${item}, will retry later:`, error.message);
+        });
+
+        // Add delay between queuing to avoid overwhelming the queue
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
+
+    // Mark as completed (items are now in queue and will be processed)
+    await AsyncStorage.setItem(PRECACHE_STATUS_KEY, "completed");
+    console.log("[Pre-cache] All common items queued for background generation");
+  } catch (error) {
+    console.error("[Pre-cache] Error during pre-caching:", error);
   }
 }
