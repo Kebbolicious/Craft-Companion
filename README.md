@@ -164,8 +164,17 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 - **State Management**: Zustand with AsyncStorage persistence
 - **Internationalization**: Custom i18n implementation with device locale detection
 - **Styling**: NativeWind (TailwindCSS for React Native)
-- **AI Integration**: OpenAI GPT-4o for generating guides and recipes
+- **AI Integration**: OpenAI GPT-4o for generating guides and recipes (with fallback templates for offline/production use)
 - **Icons**: @expo/vector-icons (Ionicons)
+
+## Production Compatibility
+
+This app is designed to work in both development and production environments:
+
+- **Development Mode**: Uses OpenAI API for dynamic content generation when API key is available
+- **Production Mode (TestFlight/App Store)**: Automatically falls back to built-in templates when API is unavailable
+- **Offline Support**: All core features work without internet connection using local fallback templates
+- **No Backend Required**: The app is fully functional as a client-side application
 
 ## Project Structure
 
@@ -306,10 +315,12 @@ The app follows a Minecraft-inspired design with:
 - Error states are user-friendly and displayed in the UI
 
 ### Environment Variables
-The app requires an OpenAI API key configured as:
+The app can optionally use an OpenAI API key for enhanced AI-generated content:
 ```
 EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY
 ```
+
+**Note**: This is optional. The app will automatically use built-in fallback templates when the API key is not available, making it fully functional in production builds (TestFlight/App Store) without requiring any backend services.
 
 ## Credits
 

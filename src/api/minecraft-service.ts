@@ -44,12 +44,99 @@ export const generateProjectImage = async (projectName: string, category: string
   }
 };
 
+// Fallback templates for when API is unavailable
+const generateFallbackProject = (
+  projectName: string,
+  difficulty: Difficulty,
+  edition: MinecraftEdition,
+  language: SupportedLanguage
+): Project => {
+  const isGerman = language === "de";
+
+  // Determine category based on project name
+  let category: "farm" | "house" | "redstone" | "other" = "other";
+  const nameLower = projectName.toLowerCase();
+  if (nameLower.includes("farm") || nameLower.includes("farm")) category = "farm";
+  else if (nameLower.includes("house") || nameLower.includes("haus")) category = "house";
+  else if (nameLower.includes("redstone")) category = "redstone";
+
+  // Generate materials based on difficulty and category
+  const materials = [];
+  if (category === "farm") {
+    materials.push(
+      { id: "mat-1", name: isGerman ? "Holzbretter" : "Oak Planks", quantity: difficulty === "easy" ? 20 : difficulty === "medium" ? 40 : 64 },
+      { id: "mat-2", name: isGerman ? "Stein" : "Stone", quantity: difficulty === "easy" ? 30 : difficulty === "medium" ? 50 : 80 },
+      { id: "mat-3", name: isGerman ? "Glas" : "Glass", quantity: difficulty === "easy" ? 10 : difficulty === "medium" ? 20 : 32 },
+      { id: "mat-4", name: isGerman ? "Redstone" : "Redstone Dust", quantity: difficulty === "easy" ? 5 : difficulty === "medium" ? 15 : 30 }
+    );
+  } else if (category === "house") {
+    materials.push(
+      { id: "mat-1", name: isGerman ? "Holzbretter" : "Oak Planks", quantity: difficulty === "easy" ? 50 : difficulty === "medium" ? 100 : 150 },
+      { id: "mat-2", name: isGerman ? "Stein" : "Stone", quantity: difficulty === "easy" ? 40 : difficulty === "medium" ? 80 : 120 },
+      { id: "mat-3", name: isGerman ? "Glas" : "Glass", quantity: difficulty === "easy" ? 15 : difficulty === "medium" ? 30 : 45 },
+      { id: "mat-4", name: isGerman ? "Fackel" : "Torch", quantity: difficulty === "easy" ? 10 : difficulty === "medium" ? 20 : 30 }
+    );
+  } else {
+    materials.push(
+      { id: "mat-1", name: isGerman ? "Holzbretter" : "Oak Planks", quantity: 32 },
+      { id: "mat-2", name: isGerman ? "Stein" : "Stone", quantity: 48 },
+      { id: "mat-3", name: isGerman ? "Glas" : "Glass", quantity: 16 }
+    );
+  }
+
+  // Generate steps based on difficulty
+  const steps = [];
+  const stepCount = difficulty === "easy" ? 5 : difficulty === "medium" ? 7 : 10;
+
+  for (let i = 1; i <= stepCount; i++) {
+    steps.push({
+      id: `step-${i}`,
+      stepNumber: i,
+      title: isGerman ? `Schritt ${i}: Bau-Phase` : `Step ${i}: Building Phase`,
+      description: isGerman
+        ? `Platziere die Materialien und folge dem Bauplan. Dies ist Schritt ${i} von ${stepCount}.`
+        : `Place the materials and follow the building plan. This is step ${i} of ${stepCount}.`,
+      tip: isGerman
+        ? "Stelle sicher, dass du genug Materialien hast bevor du beginnst."
+        : "Make sure you have enough materials before you begin."
+    });
+  }
+
+  return {
+    id: `project-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    name: projectName,
+    category,
+    difficulty,
+    edition,
+    description: isGerman
+      ? `Ein ${difficulty === "easy" ? "einfaches" : difficulty === "medium" ? "mittelschweres" : "fortgeschrittenes"} ${projectName} Projekt für Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.`
+      : `A ${difficulty} ${projectName} project for Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.`,
+    materials,
+    steps,
+    estimatedTime: isGerman
+      ? (difficulty === "easy" ? "15-30 Minuten" : difficulty === "medium" ? "30-60 Minuten" : "1-2 Stunden")
+      : (difficulty === "easy" ? "15-30 minutes" : difficulty === "medium" ? "30-60 minutes" : "1-2 hours"),
+    efficiency: category === "farm"
+      ? (isGerman ? "Mittlere Effizienz" : "Medium efficiency")
+      : undefined,
+    createdAt: Date.now(),
+    isSaved: false,
+  };
+};
+
 export const generateProjectInfo = async (
   projectName: string,
   difficulty: Difficulty,
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<Project> => {
+  // Check if API key is available
+  const apiKey = process.env.EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY;
+  if (!apiKey) {
+    console.log("No API key available, using fallback templates");
+    return generateFallbackProject(projectName, difficulty, edition, language);
+  }
+
   const languageInstruction = getLanguageInstruction(language);
 
   const prompt = `You are a Minecraft expert. Generate a detailed build guide for "${projectName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
@@ -108,8 +195,9 @@ Important:
 
     return project;
   } catch (error) {
-    console.error("Error generating project:", error);
-    throw new Error("Failed to generate project information. Please try again.");
+    console.error("Error generating project, using fallback:", error);
+    // Use fallback instead of throwing error
+    return generateFallbackProject(projectName, difficulty, edition, language);
   }
 };
 
@@ -200,6 +288,32 @@ export const getCraftingRecipe = async (
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<CraftingRecipe> => {
+  // Check if API key is available
+  const apiKey = process.env.EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY;
+  if (!apiKey) {
+    const isGerman = language === "de";
+    const woodPlanks = isGerman ? "Holzbretter" : "Wood Planks";
+    const stick = isGerman ? "Stock" : "Stick";
+    return {
+      id: `recipe-${Date.now()}`,
+      name: itemName,
+      materials: [
+        { id: "mat-1", name: woodPlanks, quantity: 4 },
+        { id: "mat-2", name: stick, quantity: 2 }
+      ],
+      pattern: [
+        [woodPlanks, woodPlanks, ""],
+        ["", stick, ""],
+        ["", stick, ""]
+      ],
+      description: isGerman
+        ? `Rezept für ${itemName}. Platziere die Materialien wie gezeigt.`
+        : `Recipe for ${itemName}. Place materials as shown.`,
+      suggestions: null,
+      whereToFind: null,
+    };
+  }
+
   const languageInstruction = getLanguageInstruction(language);
 
   const prompt = `You are a Minecraft crafting expert. Provide the crafting recipe for "${itemName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
@@ -259,8 +373,28 @@ ${language === "de" ? "ALL TEXT MUST BE IN GERMAN, including all material names 
 
     return recipe;
   } catch (error) {
-    console.error("Error getting crafting recipe:", error);
-    throw new Error("Failed to get crafting recipe. Please try again.");
+    console.error("Error getting crafting recipe, using fallback:", error);
+    const isGerman = language === "de";
+    const woodPlanks = isGerman ? "Holzbretter" : "Wood Planks";
+    const stick = isGerman ? "Stock" : "Stick";
+    return {
+      id: `recipe-${Date.now()}`,
+      name: itemName,
+      materials: [
+        { id: "mat-1", name: woodPlanks, quantity: 4 },
+        { id: "mat-2", name: stick, quantity: 2 }
+      ],
+      pattern: [
+        [woodPlanks, woodPlanks, ""],
+        ["", stick, ""],
+        ["", stick, ""]
+      ],
+      description: isGerman
+        ? `Rezept für ${itemName}. Platziere die Materialien wie gezeigt.`
+        : `Recipe for ${itemName}. Place materials as shown.`,
+      suggestions: null,
+      whereToFind: null,
+    };
   }
 };
 

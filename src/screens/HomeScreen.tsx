@@ -50,7 +50,10 @@ export default function HomeScreen() {
       await triggerSuccessHaptic();
       navigation.navigate("ProjectDetail", { project });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.common.error);
+      console.error("Failed to generate project:", err);
+      setError(language === "de"
+        ? "Projekt konnte nicht generiert werden. Bitte versuche es erneut."
+        : "Failed to generate project. Please try again.");
       await triggerErrorHaptic();
     } finally {
       setIsLoading(false);
