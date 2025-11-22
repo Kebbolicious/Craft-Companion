@@ -2,6 +2,7 @@ import { getOpenAIChatResponse } from "./chat-service";
 import { Project, Difficulty, MinecraftEdition, CraftingRecipe, BrewingRecipe, EnchantmentRecipe, SmithingRecipe, BiomeGuide } from "../types/minecraft";
 import { SupportedLanguage } from "../i18n";
 import { generateImage } from "./image-generation";
+import { API_CONFIG, isBackendConfigured } from "../config/api-config";
 
 const getLanguageInstruction = (language: SupportedLanguage): string => {
   if (language === "de") {
@@ -130,10 +131,41 @@ export const generateProjectInfo = async (
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<Project> => {
-  // Check if API key is available
+  // Try backend first if configured
+  if (isBackendConfigured()) {
+    try {
+      console.log("Using backend API for project generation");
+      const response = await fetch(`${API_CONFIG.BACKEND_URL}${API_CONFIG.ENDPOINTS.GENERATE_PROJECT}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          projectName,
+          difficulty,
+          edition,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.success && data.project) {
+        return data.project;
+      }
+      throw new Error("Invalid backend response");
+    } catch (error) {
+      console.error("Backend API failed, falling back to local:", error);
+    }
+  }
+
+  // Check if API key is available for direct OpenAI call
   const apiKey = process.env.EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY;
   if (!apiKey) {
-    console.log("No API key available, using fallback templates");
+    console.log("No API key or backend available, using fallback templates");
     return generateFallbackProject(projectName, difficulty, edition, language);
   }
 
@@ -288,6 +320,36 @@ export const getCraftingRecipe = async (
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<CraftingRecipe> => {
+  // Try backend first if configured
+  if (isBackendConfigured()) {
+    try {
+      console.log("Using backend API for crafting recipe");
+      const response = await fetch(`${API_CONFIG.BACKEND_URL}${API_CONFIG.ENDPOINTS.GET_CRAFTING_RECIPE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          itemName,
+          edition,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.success && data.recipe) {
+        return data.recipe;
+      }
+      throw new Error("Invalid backend response");
+    } catch (error) {
+      console.error("Backend API failed, falling back to local:", error);
+    }
+  }
+
   // Check if API key is available
   const apiKey = process.env.EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY;
   if (!apiKey) {
@@ -403,6 +465,36 @@ export const getBrewingRecipe = async (
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<BrewingRecipe> => {
+  // Try backend first if configured
+  if (isBackendConfigured()) {
+    try {
+      console.log("Using backend API for brewing recipe");
+      const response = await fetch(`${API_CONFIG.BACKEND_URL}${API_CONFIG.ENDPOINTS.GET_BREWING_RECIPE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          potionName,
+          edition,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.success && data.recipe) {
+        return data.recipe;
+      }
+      throw new Error("Invalid backend response");
+    } catch (error) {
+      console.error("Backend API failed, falling back to local:", error);
+    }
+  }
+
   const languageInstruction = getLanguageInstruction(language);
 
   const prompt = `You are a Minecraft brewing expert. Provide the brewing recipe for "${potionName}" in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.
@@ -578,6 +670,36 @@ export const getBiomeGuide = async (
   edition: MinecraftEdition,
   language: SupportedLanguage
 ): Promise<BiomeGuide> => {
+  // Try backend first if configured
+  if (isBackendConfigured()) {
+    try {
+      console.log("Using backend API for biome guide");
+      const response = await fetch(`${API_CONFIG.BACKEND_URL}${API_CONFIG.ENDPOINTS.GET_BIOME_GUIDE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          biomeName,
+          edition,
+          language,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.success && data.guide) {
+        return data.guide;
+      }
+      throw new Error("Invalid backend response");
+    } catch (error) {
+      console.error("Backend API failed, falling back to local:", error);
+    }
+  }
+
   const languageInstruction = getLanguageInstruction(language);
 
   const prompt = `You are a Minecraft biome expert. Provide detailed information about the "${biomeName}" biome in Minecraft ${edition === "java" ? "Java Edition" : "Bedrock Edition"}.

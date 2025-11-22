@@ -169,12 +169,25 @@ Craft Companion is a comprehensive mobile app built with React Native and Expo t
 
 ## Production Compatibility
 
-This app is designed to work in both development and production environments:
+This app is designed to work in multiple modes:
 
-- **Development Mode**: Uses OpenAI API for dynamic content generation when API key is available
-- **Production Mode (TestFlight/App Store)**: Automatically falls back to built-in templates when API is unavailable
-- **Offline Support**: All core features work without internet connection using local fallback templates
-- **No Backend Required**: The app is fully functional as a client-side application
+### Development Mode
+- Uses OpenAI API directly when `EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY` is available
+- Fast iteration and testing
+
+### Production Mode (Recommended)
+- Uses Vercel serverless backend for AI generation
+- Set `EXPO_PUBLIC_BACKEND_URL` to your Vercel deployment
+- Secure: API keys stay on the server
+- Scalable: Handles unlimited users
+- See **DEPLOYMENT.md** for setup instructions
+
+### Offline/Fallback Mode
+- Automatically uses built-in templates when no API is available
+- Basic functionality without backend
+- Useful for offline testing
+
+**For TestFlight/App Store**: You MUST deploy the backend to Vercel (free tier available). See DEPLOYMENT.md for step-by-step instructions.
 
 ## Project Structure
 
@@ -315,12 +328,20 @@ The app follows a Minecraft-inspired design with:
 - Error states are user-friendly and displayed in the UI
 
 ### Environment Variables
-The app can optionally use an OpenAI API key for enhanced AI-generated content:
-```
-EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY
-```
 
-**Note**: This is optional. The app will automatically use built-in fallback templates when the API key is not available, making it fully functional in production builds (TestFlight/App Store) without requiring any backend services.
+#### For Production (Recommended):
+```bash
+EXPO_PUBLIC_BACKEND_URL=https://your-vercel-app.vercel.app
+```
+Set this to your Vercel deployment URL. See **DEPLOYMENT.md** for setup.
+
+#### For Development (Optional):
+```bash
+EXPO_PUBLIC_VIBECODE_OPENAI_API_KEY=sk-...
+```
+For direct OpenAI API access during development.
+
+**Note**: For production apps (TestFlight/App Store), you should use the backend approach for security and scalability.
 
 ## Credits
 
