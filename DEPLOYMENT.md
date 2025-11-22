@@ -4,10 +4,66 @@ This guide explains how to deploy the backend API to Vercel so your app can use 
 
 ## Prerequisites
 
-1. A Vercel account (free): https://vercel.com
-2. An OpenAI API key: https://platform.openai.com/api-keys
+1. A GitHub account (free): https://github.com
+2. A Vercel account (free): https://vercel.com
+3. An OpenAI API key: https://platform.openai.com/api-keys
 
-## Step 1: Install Vercel CLI (Optional)
+## Step 1: Upload Project to GitHub
+
+Before deploying to Vercel, you need to upload your project to GitHub.
+
+### Option A: Using GitHub Desktop (Easiest for Beginners)
+
+1. Download and install GitHub Desktop: https://desktop.github.com
+2. Open GitHub Desktop
+3. Click **File** → **Add Local Repository**
+4. Select your project folder
+5. Click **Publish repository**
+6. Choose a name (e.g., "minecraft-craft-companion")
+7. Uncheck "Keep this code private" if you want it public, or leave checked for private
+8. Click **Publish repository**
+9. Done! Your code is now on GitHub
+
+### Option B: Using GitHub Web (Simple Upload)
+
+1. Go to https://github.com/new
+2. Create a new repository:
+   - Repository name: **minecraft-craft-companion** (or your choice)
+   - Description: "Minecraft Craft Companion App"
+   - Choose Public or Private
+   - Do NOT initialize with README (your project already has one)
+3. Click **Create repository**
+4. On the next page, find the section "...or push an existing repository from the command line"
+5. You will see commands like:
+   ```
+   git remote add origin https://github.com/YOUR-USERNAME/minecraft-craft-companion.git
+   git branch -M main
+   git push -u origin main
+   ```
+6. Copy these commands and ask someone to run them in your project folder
+
+### Option C: Using Git Commands (If You Know Git)
+
+```bash
+# Initialize git (if not already done)
+git init
+
+# Add all files
+git add .
+
+# Create first commit
+git commit -m "Initial commit"
+
+# Create repository on GitHub first, then:
+git remote add origin https://github.com/YOUR-USERNAME/your-repo-name.git
+git branch -M main
+git push -u origin main
+```
+
+**Important:** After uploading to GitHub, copy your repository URL. You will need it for Vercel.
+Example: `https://github.com/YOUR-USERNAME/minecraft-craft-companion`
+
+## Step 2: Install Vercel CLI (Optional)
 
 ```bash
 npm install -g vercel
@@ -15,9 +71,28 @@ npm install -g vercel
 
 Or use the Vercel web dashboard (easier for first time).
 
-## Step 2: Deploy to Vercel
+## Step 3: Deploy to Vercel
 
-### Option A: Using Vercel CLI (Recommended)
+### Option A: Using Vercel Dashboard (Easiest - Recommended)
+
+1. Go to https://vercel.com and sign up/login
+2. Click **Add New...** → **Project**
+3. Click **Import Git Repository**
+4. If this is your first time:
+   - Click **Add GitHub Account**
+   - Authorize Vercel to access your GitHub
+5. Find your repository (e.g., "minecraft-craft-companion")
+6. Click **Import**
+7. Configure project:
+   - **Framework Preset**: Other (or leave as detected)
+   - **Root Directory**: ./  (leave as is)
+   - **Build Command**: Leave empty
+   - **Output Directory**: Leave empty
+8. Click **Deploy**
+9. Wait 1-2 minutes for deployment
+10. Copy your deployment URL (e.g., `https://minecraft-craft-companion.vercel.app`)
+
+### Option B: Using Vercel CLI
 
 1. Login to Vercel:
 ```bash
@@ -39,61 +114,101 @@ vercel
 
 4. Vercel will deploy and give you a URL like: `https://craft-companion-api.vercel.app`
 
-### Option B: Using Vercel Dashboard (Web)
+## Step 4: Add Environment Variables (IMPORTANT!)
 
-1. Go to https://vercel.com/new
-2. Import your Git repository (or upload the project)
-3. Vercel will auto-detect settings
-4. Click **Deploy**
-5. Get your deployment URL from the dashboard
-
-## Step 3: Add Environment Variables
+This is the most important step - without this, your API will not work!
 
 ### In Vercel Dashboard:
 
-1. Go to your project in Vercel
-2. Click **Settings** → **Environment Variables**
-3. Add this variable:
+1. Go to https://vercel.com/dashboard
+2. Click on your project (e.g., "minecraft-craft-companion")
+3. Click **Settings** tab at the top
+4. Click **Environment Variables** in the left sidebar
+5. Add this variable:
    - **Name**: `OPENAI_API_KEY`
    - **Value**: Your OpenAI API key (starts with `sk-...`)
-   - **Environment**: Select all (Production, Preview, Development)
-4. Click **Save**
+   - **Environment**: Select all 3 checkboxes (Production, Preview, Development)
+6. Click **Save**
+7. **IMPORTANT**: Go back to the **Deployments** tab
+8. Click the **...** (three dots) on your latest deployment
+9. Click **Redeploy** → **Redeploy** (this applies the environment variable)
 
 ### Using Vercel CLI:
 
 ```bash
 vercel env add OPENAI_API_KEY
 ```
-Paste your OpenAI API key when prompted.
-
-## Step 4: Configure Your App
-
-1. Create a `.env` file in your project root (if not exists):
+Paste your OpenAI API key when prompted, then redeploy:
 ```bash
-EXPO_PUBLIC_BACKEND_URL=https://your-vercel-url.vercel.app
+vercel --prod
 ```
 
-Replace `your-vercel-url.vercel.app` with your actual Vercel deployment URL.
+## Step 5: Configure Your App in Vibecode
 
-2. For production builds, add this to your build configuration or EAS secrets.
+1. Open the Vibecode app on your phone
+2. Tap the orange menu button
+3. Go to **ENV** tab
+4. Add a new environment variable:
+   - **Variable Name**: `EXPO_PUBLIC_BACKEND_URL`
+   - **Value**: Your Vercel URL (e.g., `https://minecraft-craft-companion.vercel.app`)
+   - Make sure there is NO trailing slash at the end
+5. Save the variable
 
-## Step 5: Test the Backend
+The app will automatically reload and use your Vercel backend!
 
-Test your API endpoint:
+## Step 6: Test Everything
 
-```bash
-curl -X POST https://your-vercel-url.vercel.app/api/generate-project \
-  -H "Content-Type: application/json" \
-  -d '{"projectName":"iron farm","difficulty":"easy","edition":"java","language":"en"}'
-```
+1. In your Minecraft Craft Companion app, try creating a new project
+2. Enter a project name like "iron farm"
+3. Select difficulty and edition
+4. Tap "Start Project"
+5. The app should now generate a real AI-powered guide using your Vercel backend!
 
-You should get a JSON response with project data.
+If you see an error, check the Vercel logs:
+- Go to https://vercel.com/dashboard
+- Click your project
+- Click **Logs** tab to see what went wrong
 
-## Step 6: Update Your App in Vibecode
+## Step 7: Monitor Your Backend
 
-In the Vibecode app ENV tab, add:
-- **Variable**: `EXPO_PUBLIC_BACKEND_URL`
-- **Value**: `https://your-vercel-url.vercel.app`
+### View Deployment Status
+- Go to https://vercel.com/dashboard
+- Click your project
+- See all deployments and their status
+
+### View API Logs
+- Click **Logs** tab to see real-time requests
+- Click **Analytics** to see usage statistics
+- Click **Speed Insights** to see performance
+
+### View OpenAI Usage
+- Go to https://platform.openai.com/usage
+- Monitor your API usage and costs
+
+## Quick Summary - All Steps in Order
+
+1. **Upload to GitHub**
+   - Create GitHub account
+   - Upload your project (use GitHub Desktop for easiest method)
+
+2. **Deploy to Vercel**
+   - Create Vercel account
+   - Import GitHub repository
+   - Click Deploy
+
+3. **Add Environment Variables**
+   - Add `OPENAI_API_KEY` in Vercel Settings
+   - Redeploy after adding the key
+
+4. **Configure App**
+   - Add `EXPO_PUBLIC_BACKEND_URL` in Vibecode ENV tab
+   - Use your Vercel URL (e.g., `https://your-project.vercel.app`)
+
+5. **Test**
+   - Create a project in the app
+   - Check if AI generation works
+
+6. **Done!** Your app is now connected to the cloud backend
 
 ## How It Works
 
